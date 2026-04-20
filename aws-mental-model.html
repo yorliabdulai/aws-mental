@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS SAA-C03 · Architect Mental Model System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f1117;
+  --ink2: #2d3748;
+  --ink3: #4a5568;
+  --paper: #fafaf8;
+  --paper2: #f2f1ee;
+  --paper3: #e8e7e2;
+  --rule: #d4d2cc;
+  --amber: #d97706;
+  --amber-l: #fef3c7;
+  --red: #b91c1c;
+  --red-l: #fee2e2;
+  --blue: #1d4ed8;
+  --blue-l: #dbeafe;
+  --green: #15803d;
+  --green-l: #dcfce7;
+  --purple: #6d28d9;
+  --purple-l: #ede9fe;
+  --teal: #0f766e;
+  --teal-l: #ccfbf1;
+  --font-serif: 'DM Serif Display', serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-sans: 'DM Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.6; }
+
+/* ── MASTHEAD ── */
+.masthead {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.masthead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  border-bottom: 1px solid #2d3748;
+}
+
+.masthead-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+
+.masthead-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #64748b;
+  letter-spacing: 2px;
+}
+
+.nav-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: #64748b;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.nav-tab:hover { color: #94a3b8; }
+.nav-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+/* ── CONTENT ── */
+.page { display: none; padding: 40px 24px 80px; max-width: 1100px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ── TYPOGRAPHY ── */
+h1.page-title { font-family: var(--font-serif); font-size: clamp(28px, 4vw, 44px); color: var(--ink); margin-bottom: 8px; line-height: 1.15; }
+.page-subtitle { font-size: 15px; color: var(--ink3); margin-bottom: 40px; border-bottom: 2px solid var(--ink); padding-bottom: 16px; }
+h2.section-head { font-family: var(--font-serif); font-size: 24px; margin: 40px 0 16px; color: var(--ink); }
+h3.sub-head { font-family: var(--font-sans); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--ink3); margin: 24px 0 10px; }
+p { margin-bottom: 12px; color: var(--ink2); line-height: 1.7; }
+
+/* ── CARDS ── */
+.card { background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 20px 24px; margin-bottom: 20px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.card-grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.card.amber-l { background: var(--amber-l); border-color: var(--amber); }
+.card.red-l { background: var(--red-l); border-color: var(--red); }
+.card.blue-l { background: var(--blue-l); border-color: var(--blue); }
+.card.green-l { background: var(--green-l); border-color: var(--green); }
+.card.purple-l { background: var(--purple-l); border-color: var(--purple); }
+.card.teal-l { background: var(--teal-l); border-color: var(--teal); }
+
+.card-label { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.card.amber-l .card-label { color: var(--amber); }
+.card.red-l .card-label { color: var(--red); }
+.card.blue-l .card-label { color: var(--blue); }
+.card.green-l .card-label { color: var(--green); }
+.card.purple-l .card-label { color: var(--purple); }
+.card.teal-l .card-label { color: var(--teal); }
+
+.card-title { font-family: var(--font-serif); font-size: 18px; margin-bottom: 10px; }
+
+/* ── TABLES ── */
+.data-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; }
+.data-table th { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; background: var(--paper2); padding: 8px 12px; text-align: left; border: 1px solid var(--rule); color: var(--ink3); }
+.data-table td { padding: 9px 12px; border: 1px solid var(--rule); vertical-align: top; color: var(--ink2); line-height: 1.5; }
+.data-table tr:nth-child(even) td { background: var(--paper2); }
+.data-table td strong { color: var(--ink); font-weight: 600; }
+.data-table td.mono { font-family: var(--font-mono); font-size: 12px; }
+.data-table td.good { color: var(--green); font-weight: 600; }
+.data-table td.bad { color: var(--red); font-weight: 600; }
+.data-table td.warn { color: var(--amber); font-weight: 600; }
+
+/* ── SERVICE BLOCKS ── */
+.service-block { border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 24px; overflow: hidden; }
+.service-block-header { background: var(--ink); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+.service-block-name { font-family: var(--font-mono); font-size: 14px; font-weight: 500; flex: 1; }
+.service-block-domain { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--amber); }
+.service-block-toggle { font-size: 18px; color: #64748b; transition: transform 0.2s; }
+.service-block.open .service-block-toggle { transform: rotate(45deg); }
+.service-block-body { display: none; padding: 0; }
+.service-block.open .service-block-body { display: block; }
+.svc-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); }
+.svc-row:last-child { border-bottom: none; }
+.svc-cell { padding: 14px 20px; border-right: 1px solid var(--rule); }
+.svc-cell:last-child { border-right: none; }
+.svc-cell-label { font-family: var(--font-mono); font-size: 10px; color: var(--ink3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+.svc-cell-content { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+.svc-cell.never { background: var(--red-l); }
+.svc-cell.trap { background: var(--amber-l); }
+.svc-cell.rule { background: var(--green-l); grid-column: span 2; border-right: none; border-left: 4px solid var(--green); }
+
+/* ── PATTERNS ── */
+.pattern-card { border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 24px; }
+.pattern-header { background: var(--paper2); padding: 14px 20px; border-bottom: 1px solid var(--rule); display: flex; align-items: center; gap: 12px; }
+.pattern-name { font-family: var(--font-serif); font-size: 18px; }
+.pattern-domains { display: flex; gap: 6px; }
+.domain-pip { font-family: var(--font-mono); font-size: 9px; padding: 2px 7px; border-radius: 10px; letter-spacing: 1px; }
+.pip-s { background: var(--amber-l); color: var(--amber); }
+.pip-r { background: var(--blue-l); color: var(--blue); }
+.pip-h { background: var(--green-l); color: var(--green); }
+.pip-c { background: var(--purple-l); color: var(--purple); }
+
+.pattern-body { padding: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .pattern-body { grid-template-columns: 1fr; } }
+.pattern-section { }
+.pattern-section-label { font-family: var(--font-mono); font-size: 10px; color: var(--ink3); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+.pattern-section ul { list-style: none; }
+.pattern-section li { padding: 4px 0; font-size: 13px; color: var(--ink2); display: flex; gap: 8px; align-items: flex-start; }
+.pattern-section li::before { content: '—'; color: var(--ink3); flex-shrink: 0; }
+.arch-flow { font-family: var(--font-mono); font-size: 11px; background: var(--ink); color: #a8b8d8; padding: 14px 16px; border-radius: 3px; line-height: 1.9; white-space: pre; overflow-x: auto; margin-top: 12px; }
+
+/* ── DECISION ENGINE ── */
+.decision-node { background: #fff; border: 2px solid var(--rule); border-radius: 6px; padding: 16px 20px; margin-bottom: 16px; position: relative; }
+.decision-node::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 6px 0 0 6px; }
+.decision-node.q::before { background: var(--blue); }
+.decision-node.a::before { background: var(--green); }
+.decision-node.warn::before { background: var(--amber); }
+.decision-q { font-family: var(--font-sans); font-weight: 600; font-size: 15px; margin-bottom: 10px; color: var(--ink); }
+.decision-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.decision-option { background: var(--paper2); border: 1px solid var(--rule); border-radius: 3px; padding: 10px 14px; font-size: 13px; cursor: default; }
+.decision-option .cond { font-family: var(--font-mono); font-size: 11px; color: var(--blue); margin-bottom: 3px; }
+.decision-option .ans { color: var(--green); font-weight: 600; }
+.decision-option .sub { font-size: 11px; color: var(--ink3); margin-top: 3px; }
+
+/* ── KEYWORD MAP ── */
+.keyword-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.keyword-item { background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+.keyword-trigger { font-family: var(--font-mono); font-size: 11px; background: var(--ink); color: var(--amber); padding: 3px 7px; border-radius: 2px; white-space: nowrap; flex-shrink: 0; }
+.keyword-arrow { color: var(--ink3); flex-shrink: 0; margin-top: 2px; }
+.keyword-answer { font-size: 13px; color: var(--ink2); }
+.keyword-answer strong { color: var(--blue); }
+
+/* ── MOCK EXAM ── */
+.mock-q { background: #fff; border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+.mock-q-header { padding: 14px 20px; background: var(--paper2); border-bottom: 1px solid var(--rule); display: flex; gap: 12px; align-items: center; }
+.mock-q-num { font-family: var(--font-mono); font-size: 12px; color: var(--ink3); }
+.mock-q-type { font-family: var(--font-mono); font-size: 10px; padding: 2px 8px; border-radius: 2px; letter-spacing: 1px; }
+.mock-q-body { padding: 20px; }
+.mock-q-text { font-weight: 500; font-size: 15px; color: var(--ink); margin-bottom: 8px; line-height: 1.5; }
+.mock-scenario { background: var(--paper2); border-left: 3px solid var(--amber); padding: 10px 14px; font-size: 13px; color: var(--ink3); margin-bottom: 16px; font-style: italic; }
+.mock-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.mock-option { border: 1px solid var(--rule); border-radius: 3px; padding: 11px 16px; cursor: pointer; font-size: 13px; color: var(--ink2); transition: all 0.15s; display: flex; gap: 10px; align-items: flex-start; }
+.mock-option:hover:not(.locked) { border-color: var(--blue); background: var(--blue-l); }
+.mock-option .opt-key { font-family: var(--font-mono); font-size: 11px; font-weight: 600; width: 20px; flex-shrink: 0; color: var(--ink3); }
+.mock-option.correct { border-color: var(--green); background: var(--green-l); }
+.mock-option.wrong { border-color: var(--red); background: var(--red-l); }
+.mock-option.correct .opt-key { color: var(--green); }
+.mock-option.wrong .opt-key { color: var(--red); }
+.mock-option.correct-reveal { border-color: var(--green); border-style: dashed; }
+.mock-explanation { display: none; background: var(--paper2); border-top: 1px solid var(--rule); padding: 16px 20px; }
+.mock-explanation.show { display: block; }
+.mock-expl-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--ink3); margin-bottom: 8px; }
+.mock-expl-text { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+.mock-expl-rule { background: var(--green-l); border-left: 3px solid var(--green); padding: 8px 12px; margin-top: 12px; font-size: 12px; font-family: var(--font-mono); color: var(--green); }
+.mock-expl-elim { margin-top: 10px; font-size: 12px; color: var(--red); }
+
+/* ── CONCEPTS LIST ── */
+.concepts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.concept-item { background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 12px 16px; display: flex; gap: 12px; }
+.concept-num { font-family: var(--font-mono); font-size: 18px; font-weight: 500; color: var(--rule); flex-shrink: 0; width: 32px; line-height: 1.2; }
+.concept-body { }
+.concept-title { font-weight: 600; font-size: 13px; color: var(--ink); margin-bottom: 3px; }
+.concept-desc { font-size: 12px; color: var(--ink3); line-height: 1.4; }
+.concept-domain { display: inline-block; font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px; margin-top: 4px; padding: 1px 6px; border-radius: 2px; }
+
+/* ── CHEAT SHEET ── */
+.cheat-section { margin-bottom: 32px; }
+.cheat-rule { border-left: 3px solid var(--ink); padding: 6px 14px; margin-bottom: 8px; font-size: 13px; color: var(--ink2); }
+.cheat-rule strong { color: var(--ink); font-family: var(--font-mono); font-size: 12px; }
+.cheat-rule .arrow { color: var(--amber); font-weight: 700; }
+
+/* ── SCORE BAR ── */
+.score-bar { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--paper2); border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 24px; }
+.score-num { font-family: var(--font-mono); font-size: 24px; color: var(--amber); }
+.score-label { font-size: 12px; color: var(--ink3); }
+#resetExam { margin-left: auto; font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: var(--ink); color: #fff; border: none; border-radius: 3px; cursor: pointer; letter-spacing: 1px; }
+
+/* ── UTIL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } .svc-row { grid-template-columns: 1fr; } .decision-options { grid-template-columns: 1fr; } }
+.rule-pill { display: inline-block; font-family: var(--font-mono); font-size: 10px; padding: 2px 8px; border-radius: 10px; margin: 2px; }
+.rule-pill.s { background: var(--amber-l); color: var(--amber); }
+.rule-pill.r { background: var(--blue-l); color: var(--blue); }
+.rule-pill.h { background: var(--green-l); color: var(--green); }
+.rule-pill.c { background: var(--purple-l); color: var(--purple); }
+.divider { height: 1px; background: var(--rule); margin: 32px 0; }
+.callout { background: var(--amber-l); border-left: 4px solid var(--amber); padding: 12px 16px; border-radius: 0 4px 4px 0; margin-bottom: 16px; font-size: 13px; color: var(--ink2); }
+.callout strong { color: var(--amber); }
+.eli12 { background: var(--teal-l); border: 1px solid var(--teal); border-radius: 4px; padding: 12px 16px; margin-bottom: 12px; font-size: 13px; }
+.eli12-label { font-family: var(--font-mono); font-size: 10px; color: var(--teal); letter-spacing: 1px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-top">
+    <div class="masthead-title">AWS Architect · Mental Model System</div>
+    <div class="masthead-meta">SAA-C03 · OFFICIAL EXAM BLUEPRINT</div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('p1',this)">① First Principles</button>
+    <button class="nav-tab" onclick="showPage('p2',this)">② Service Deep Dives</button>
+    <button class="nav-tab" onclick="showPage('p3',this)">③ Architecture Patterns</button>
+    <button class="nav-tab" onclick="showPage('p4',this)">④ Decision Engine</button>
+    <button class="nav-tab" onclick="showPage('p5',this)">⑤ Exam Traps</button>
+    <button class="nav-tab" onclick="showPage('p6',this)">⑥ 50 High-Yield Concepts</button>
+    <button class="nav-tab" onclick="showPage('p7',this)">⑦ Cheat Sheet</button>
+    <button class="nav-tab" onclick="showPage('p8',this)">⑧ Mock Exam</button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════ PAGE 1: FIRST PRINCIPLES ═══════════════════════════ -->
+<div class="page active" id="p1">
+  <h1 class="page-title">First Principles of AWS Architecture</h1>
+  <p class="page-subtitle">Why AWS services exist. What problems they solve. When they fail. — Grounded in the official SAA-C03 exam blueprint.</p>
+
+  <h2 class="section-head">The Four Constraints That Drive Every Decision</h2>
+  <p>Every AWS architecture question is a constrained optimization problem. The exam gives you requirements (latency, scale, budget, compliance) and asks which architecture satisfies ALL constraints at once. Services are just tools — the exam tests whether you understand <em>why</em> you'd pick one tool over another under specific constraints.</p>
+
+  <div class="card-grid">
+    <div class="card amber-l">
+      <div class="card-label">30% of exam</div>
+      <div class="card-title">Security</div>
+      <p style="font-size:13px;margin:0;">Who can access what, under what conditions, with what audit trail. Always think: <strong>least privilege + encryption + identity, never access keys on instances.</strong></p>
+    </div>
+    <div class="card blue-l">
+      <div class="card-label">26% of exam</div>
+      <div class="card-title">Resilience</div>
+      <p style="font-size:13px;margin:0;">What happens when a component fails. Always ask: <strong>where is the single point of failure?</strong> Multi-AZ prevents hardware failure; Multi-Region prevents regional disaster.</p>
+    </div>
+    <div class="card green-l">
+      <div class="card-label">24% of exam</div>
+      <div class="card-title">Performance</div>
+      <p style="font-size:13px;margin:0;">Latency, throughput, scale. The answer is almost always: <strong>put compute/data closer to the user, decouple components so they scale independently, cache what you can.</strong></p>
+    </div>
+    <div class="card purple-l">
+      <div class="card-label">20% of exam</div>
+      <div class="card-title">Cost</div>
+      <p style="font-size:13px;margin:0;">Never overbuild. Match purchasing option to workload pattern. Idle time = wasted money. <strong>The most expensive answer is always wrong unless requirements demand it.</strong></p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 class="section-head">The Five Building Blocks of AWS</h2>
+  <p>Every AWS service is a managed version of one of five fundamental primitives. Understanding why each primitive exists lets you reason about any service, even one you've never seen before.</p>
+
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">① COMPUTE — "Run my code"</span>
+      <span class="service-block-domain">EC2 · Lambda · Fargate · ECS · EKS</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">Why it exists</div><div class="svc-cell-content">You need CPU and memory to execute code. Every business logic operation requires compute. AWS abstracts the physical server so you pay only for what you use.</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">The fundamental trade-off</div><div class="svc-cell-content"><strong>Control ↔ Management burden.</strong> EC2 = full control, you manage OS/patches. Lambda = zero servers, AWS manages everything but you're constrained to 15-min execution. Fargate = containers without managing EC2 fleet. The more managed, the less control.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">When compute becomes the bottleneck</div><div class="svc-cell-content">CPU-bound tasks that can't be parallelized. State stored on the instance (stateful). Underpowered instances for workload spikes. <em>Solution: horizontal scaling + stateless design.</em></div></div>
+        <div class="svc-cell"><div class="svc-cell-label">Mental model</div><div class="svc-cell-content">Think of compute as a spectrum: <strong>EC2</strong> (rent a computer) → <strong>ECS/Fargate</strong> (rent a container slot) → <strong>Lambda</strong> (rent a function execution). Move right to reduce ops burden; move left for more control.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell rule"><div class="svc-cell-label">Exam decision rule</div><div class="svc-cell-content">"No server management" → Lambda or Fargate. "Variable traffic, scale to zero" → Lambda. "Long-running, stateful, needs specific OS" → EC2. "Containers without managing cluster" → Fargate. "Kubernetes requirement" → EKS.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">② STORAGE — "Store my data"</span>
+      <span class="service-block-domain">S3 · EBS · EFS · FSx · Glacier</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">Why it exists</div><div class="svc-cell-content">Data needs to outlive the compute that created it. The type of data access pattern (sequential vs random, individual vs shared, hot vs cold) determines which storage primitive is right.</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">The three primitives</div><div class="svc-cell-content"><strong>Block</strong> (EBS): raw disk, random access, attached to one EC2 in same AZ. Like an internal SSD.<br><strong>File</strong> (EFS): POSIX filesystem, shared across many instances, NFS. Like a network drive.<br><strong>Object</strong> (S3): key-value store for any file. Unlimited scale. Not mountable. Like a warehouse with HTTP access.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">When storage becomes the bottleneck</div><div class="svc-cell-content">IOPS limits on EBS (switch to io2 or add volumes). S3 request throttling (use prefixes to partition). EFS latency for small random I/O (use EBS instead). Wrong storage class = wasted money or wrong retrieval speed.</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">The cost/access trade-off</div><div class="svc-cell-content">S3 is tiered: Standard → IA → Glacier Instant → Glacier Flexible → Glacier Deep. Each tier is cheaper but slower. The exam tests whether you match the retrieval speed requirement to the right tier. <strong>Never put frequently-accessed data in Glacier.</strong></div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell rule"><div class="svc-cell-label">Exam decision rule</div><div class="svc-cell-content">Single EC2, random I/O → EBS. Multiple EC2 shared filesystem, Linux → EFS. Windows SMB + AD → FSx for Windows. HPC/ML burst I/O + S3 integration → FSx for Lustre. Object storage, unlimited scale, HTTP access → S3.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">③ DATABASE — "Query my structured data"</span>
+      <span class="service-block-domain">RDS · Aurora · DynamoDB · ElastiCache · Redshift</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">Why it exists</div><div class="svc-cell-content">Structured data needs query capability, consistency guarantees, indexing, and relationships. The choice isn't just SQL vs NoSQL — it's <em>what access pattern are you optimizing for?</em></div></div>
+        <div class="svc-cell"><div class="svc-cell-label">The fundamental axis</div><div class="svc-cell-content"><strong>Relational (RDS/Aurora)</strong>: flexible queries, ACID, relationships, schema. Use when query patterns are unpredictable or complex joins needed.<br><strong>Non-relational (DynamoDB)</strong>: known access patterns, infinite scale, consistent low latency. Use when you know your query patterns up front.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">The HA model difference</div><div class="svc-cell-content">RDS Multi-AZ = synchronous standby replica. Failover ~1-2 min. Standby NOT readable. Read Replicas = async, readable, can promote. Aurora = 6 copies across 3 AZs in storage layer, Aurora Replicas serve reads + participate in failover.</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">Caching layer purpose</div><div class="svc-cell-content">ElastiCache sits in front of your DB and absorbs read load. Redis = persistence, pub/sub, sorted sets, complex data. Memcached = simple cache, multi-thread. DynamoDB has DAX (in-memory, API-compatible, microsecond reads). All caches have invalidation complexity.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell rule"><div class="svc-cell-label">Exam decision rule</div><div class="svc-cell-content">Complex SQL + ACID + existing schema → RDS/Aurora. Known key-based access + serverless scale + single-digit ms → DynamoDB. Microsecond reads + DynamoDB → DAX. Sub-ms caching + complex data structures → ElastiCache Redis. Analytical SQL + data warehouse → Redshift.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">④ NETWORKING — "Connect my components securely"</span>
+      <span class="service-block-domain">VPC · ELB · Route 53 · CloudFront · Direct Connect</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">Why it exists</div><div class="svc-cell-content">Components need to communicate. The network layer controls: what talks to what, over what path, with what encryption. Networking is where most security boundaries are enforced at the infrastructure level.</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">The isolation model</div><div class="svc-cell-content">VPC = your private network in AWS. Subnets = subdivisions by AZ and public/private. Public subnet = has route to IGW. Private subnet = no direct internet route. Security Groups = stateful, instance-level, allow-only. NACLs = stateless, subnet-level, allow+deny.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">Traffic flow principles</div><div class="svc-cell-content">Internet → IGW → Public Subnet (ALB) → Private Subnet (EC2). Private → Internet (outbound) = NAT Gateway in public subnet. On-premises → AWS = VPN (encrypted, internet) or Direct Connect (dedicated line, not encrypted by default). Cross-VPC = Peering (non-transitive) or Transit Gateway (hub-and-spoke).</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">Load balancing mental model</div><div class="svc-cell-content">ALB (L7): reads HTTP headers, routes by path/host. Best for web apps. NLB (L4): raw TCP/UDP, static IP, ultra-low latency. Best for gaming, IoT, static IPs. GWLB (L3): transparent bump-in-wire for firewalls/IDS. Uses GENEVE protocol.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell rule"><div class="svc-cell-label">Exam decision rule</div><div class="svc-cell-content">Layer 7 routing → ALB. Static IP + TCP/UDP → NLB. Virtual firewall inline → GWLB. CDN + HTTP caching → CloudFront. Static IP + TCP/UDP global routing → Global Accelerator. On-prem encrypted → VPN. On-prem dedicated → Direct Connect. Hub-and-spoke VPCs → Transit Gateway.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">⑤ SECURITY — "Control access and protect data"</span>
+      <span class="service-block-domain">IAM · KMS · WAF · Shield · GuardDuty · Secrets Manager</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">Why it exists</div><div class="svc-cell-content">AWS's shared responsibility model: AWS secures the cloud (physical, hypervisor, global network). YOU secure things in the cloud (OS, data, access, encryption). Security services exist to help you fulfill your side of that contract.</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">The three layers of AWS security</div><div class="svc-cell-content"><strong>Identity</strong>: Who is the caller? (IAM, SSO, Cognito, STS). <strong>Network</strong>: Can they reach it? (SG, NACL, VPC, WAF). <strong>Data</strong>: Is it readable if intercepted? (KMS, ACM, SSE). All three must be addressed.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell"><div class="svc-cell-label">IAM evaluation logic</div><div class="svc-cell-content">The most important single rule: <strong>Explicit DENY > Explicit ALLOW > Implicit DENY.</strong> A deny anywhere in the chain (SCP, resource policy, identity policy, session policy) wins. This is why SCPs are powerful — they can't be overridden by even the account admin.</div></div>
+        <div class="svc-cell"><div class="svc-cell-label">Encryption mental model</div><div class="svc-cell-content">SSE-S3 = AWS manages keys, no audit trail per key. SSE-KMS = you manage CMK via key policy, every use logged in CloudTrail. SSE-C = you provide key per request, no AWS key storage. Client-side = you encrypt before sending. For compliance + audit trail = SSE-KMS with CMK.</div></div>
+      </div>
+      <div class="svc-row">
+        <div class="svc-cell rule"><div class="svc-cell-label">Exam decision rule</div><div class="svc-cell-content">Threat detection (malicious IPs, IAM anomalies) → GuardDuty. Vulnerability scanning (CVEs) → Inspector. PII discovery in S3 → Macie. L7 web attacks (SQLi, XSS) → WAF. DDoS volumetric → Shield. Auto-rotation of secrets → Secrets Manager. Config + audit trail → CloudTrail + Config.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 class="section-head">The Well-Architected Framework as a Design Checklist</h2>
+  <p>The exam is explicitly grounded in the 6-pillar Well-Architected Framework. Every question is testing whether your design satisfies the relevant pillar(s). Internalize these as questions to ask yourself for any architecture.</p>
+
+  <div class="card-grid">
+    <div class="card"><div class="card-label">Operational Excellence</div><p style="font-size:13px;margin:0;"><strong>Ask:</strong> Can I detect failures automatically? Can I make changes safely? Am I using IaC (CloudFormation)? Small, reversible changes. Runbooks. CloudWatch + CloudTrail observability.</p></div>
+    <div class="card"><div class="card-label">Security</div><p style="font-size:13px;margin:0;"><strong>Ask:</strong> Is identity enforcing least privilege? Is data encrypted at rest and in transit? Is there an audit trail? Is the network segmented? Zero-trust: verify identity at every layer.</p></div>
+    <div class="card"><div class="card-label">Reliability</div><p style="font-size:13px;margin:0;"><strong>Ask:</strong> What is the blast radius of a failure? Can the system recover automatically? Is there a single point of failure? Multi-AZ for AZ failure, Multi-Region for regional disaster.</p></div>
+    <div class="card"><div class="card-label">Performance Efficiency</div><p style="font-size:13px;margin:0;"><strong>Ask:</strong> Am I using the right compute for this workload? Is data close to the user? Am I caching aggressively? Right-size instances. Use purpose-built services.</p></div>
+    <div class="card"><div class="card-label">Cost Optimization</div><p style="font-size:13px;margin:0;"><strong>Ask:</strong> Am I paying for idle capacity? Is there a managed alternative? Am I matching purchase model to usage pattern? Reserved for steady-state, Spot for fault-tolerant batch, On-Demand for spiky.</p></div>
+    <div class="card"><div class="card-label">Sustainability</div><p style="font-size:13px;margin:0;"><strong>Ask:</strong> Am I maximizing utilization? Using Graviton (ARM)? Using managed services? Rightsize aggressively. Managed services reduce waste. Graviton = better price/performance.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE 2: SERVICE DEEP DIVES ═══════════════════════════ -->
+<div class="page" id="p2">
+  <h1 class="page-title">Service Deep Dives</h1>
+  <p class="page-subtitle">Not feature lists. Trade-offs, failure modes, exam traps, and "never use this when..." — click any service to expand.</p>
+
+  <div class="callout"><strong>How to use this section:</strong> For each service, read the NEVER and TRAP sections first. These contain the exam-failing misconceptions. Then internalize the KEY RULE — this is what you apply in 30 seconds under exam pressure.</div>
+
+  <!-- S3 vs EBS vs EFS -->
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">S3 vs EBS vs EFS — The Storage Trinity</span>
+      <span class="service-block-domain">COMPARE</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <table class="data-table" style="margin:16px;">
+        <thead><tr><th>Dimension</th><th>S3 (Object)</th><th>EBS (Block)</th><th>EFS (File)</th></tr></thead>
+        <tbody>
+          <tr><td>Protocol</td><td>HTTP REST API</td><td>Block device (like HDD)</td><td>NFS v4.1</td></tr>
+          <tr><td>Mount</td><td class="bad">Cannot mount</td><td>One EC2, same AZ</td><td>Many EC2, multi-AZ</td></tr>
+          <tr><td>OS Support</td><td>Any (via SDK)</td><td>Linux + Windows</td><td class="bad">Linux only</td></tr>
+          <tr><td>Scale</td><td class="good">Unlimited</td><td>Up to 64 TB/volume</td><td class="good">Auto-scales</td></tr>
+          <tr><td>Durability</td><td class="good">11 nines</td><td>Good (AZ-scoped)</td><td class="good">Multi-AZ</td></tr>
+          <tr><td>Use case</td><td>Backups, static assets, data lake</td><td>OS disk, DB files, app data</td><td>Shared filesystem, CMS</td></tr>
+          <tr><td>Access pattern</td><td>Whole objects, infrequent</td><td>Random read/write, block-level</td><td>File-level, concurrent access</td></tr>
+          <tr><td>Cost</td><td class="good">Very low per GB</td><td>Moderate</td><td>Higher than EBS</td></tr>
+        </tbody>
+      </table>
+      <div class="svc-row"><div class="svc-cell never"><div class="svc-cell-label">NEVER use S3 when</div><div class="svc-cell-content">You need a mountable filesystem, sub-ms latency for transactional I/O, or an OS-level disk for an EC2 instance. S3 has ~ms-to-seconds latency depending on object size. Not suitable as a database backend.</div></div><div class="svc-cell never"><div class="svc-cell-label">NEVER use EBS when</div><div class="svc-cell-content">You need to share data across multiple EC2 instances simultaneously (EBS Multi-Attach is io2 only, same AZ, max 16 instances, needs cluster-aware FS). For sharing → EFS. For data across AZs → S3.</div></div></div>
+      <div class="svc-row"><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP: S3</div><div class="svc-cell-content">S3 Transfer Acceleration = faster uploads TO S3. NOT for serving content to users (that's CloudFront). "Host a static website via S3" does NOT mean the S3 URL supports HTTPS — you need CloudFront + ACM + OAC for HTTPS + custom domain.</div></div><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP: EBS</div><div class="svc-cell-content">EBS volumes are AZ-scoped. You cannot attach an EBS volume in us-east-1a to an EC2 in us-east-1b. To move cross-AZ: snapshot → create volume from snapshot in target AZ. EBS snapshots are stored in S3 (regionally managed by AWS, you don't access them as S3 objects directly).</div></div></div>
+      <div class="svc-row"><div class="svc-cell rule"><div class="svc-cell-label">Key Rule</div><div class="svc-cell-content">One EC2, random I/O, high performance → <strong>EBS</strong>. Multiple EC2, shared POSIX filesystem, Linux → <strong>EFS</strong>. Unlimited object storage, backups, data lakes, static content → <strong>S3</strong>. Windows SMB shared → <strong>FSx for Windows</strong>. HPC/ML burst I/O → <strong>FSx for Lustre</strong>.</div></div></div>
+    </div>
+  </div>
+
+  <!-- RDS vs DynamoDB -->
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">RDS vs Aurora vs DynamoDB — The Database Decision</span>
+      <span class="service-block-domain">COMPARE</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <table class="data-table" style="margin:16px;">
+        <thead><tr><th>Dimension</th><th>RDS</th><th>Aurora</th><th>DynamoDB</th></tr></thead>
+        <tbody>
+          <tr><td>Type</td><td>Relational (SQL)</td><td>Relational (MySQL/Postgres compatible)</td><td>NoSQL (key-value + document)</td></tr>
+          <tr><td>Scale model</td><td>Vertical + Read Replicas</td><td>Auto-storage, 15 replicas</td><td class="good">Horizontal, serverless option</td></tr>
+          <tr><td>HA model</td><td>Multi-AZ (sync standby)</td><td>6 copies/3 AZs, Auto failover &lt;30s</td><td class="good">Built-in, Global Tables</td></tr>
+          <tr><td>Read scaling</td><td>Up to 5 Read Replicas</td><td>Up to 15 Aurora Replicas</td><td>DAX (microsecond)</td></tr>
+          <tr><td>Max DB size</td><td>64 TB (gp2), varies</td><td class="good">128 TB, auto-scales</td><td class="good">Unlimited</td></tr>
+          <tr><td>Latency</td><td>ms</td><td>ms, faster than RDS</td><td class="good">Single-digit ms (DAX: µs)</td></tr>
+          <tr><td>When to use</td><td>Complex queries, existing SQL app</td><td>Need Aurora-level perf, Global DB</td><td>Known access patterns, serverless, IoT</td></tr>
+          <tr><td>Cross-region</td><td>Read Replica (manual failover)</td><td class="good">Global Database (&lt;1s replication)</td><td class="good">Global Tables (multi-active)</td></tr>
+        </tbody>
+      </table>
+      <div class="svc-row"><div class="svc-cell never"><div class="svc-cell-label">NEVER use RDS Multi-AZ for</div><div class="svc-cell-content">Read scaling. The standby is invisible to your application — it only handles failover. If you need to distribute read load, create Read Replicas. Multi-AZ standby has zero read capacity. This is the #1 RDS exam trap.</div></div><div class="svc-cell never"><div class="svc-cell-label">NEVER use DynamoDB when</div><div class="svc-cell-content">You need complex joins, ad-hoc queries on arbitrary columns, or ACID transactions across many different tables with complex relationships. DynamoDB requires knowing your access patterns at design time. "We don't know the queries yet" = relational database.</div></div></div>
+      <div class="svc-row"><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP: Aurora</div><div class="svc-cell-content">Aurora Replicas serve reads AND act as failover targets (dual purpose). Standard RDS Read Replicas do NOT automatically participate in failover. Aurora Global Database: primary region → secondary region with &lt;1s lag. Failover = promoted secondary becomes primary. RDS Cross-Region Read Replica failover requires manual promotion (10-30 min).</div></div><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP: DynamoDB</div><div class="svc-cell-content">GSI vs LSI: GSI can be created any time, uses its own RCU/WCU, eventual consistency only. LSI must be created at table creation time, shares table's RCU/WCU, supports strong consistency. DynamoDB Global Tables require Streams enabled. PITR ≠ cross-region replication — it's a backup, same region.</div></div></div>
+      <div class="svc-row"><div class="svc-cell rule"><div class="svc-cell-label">Key Rule</div><div class="svc-cell-content">RDS Multi-AZ → HA (failover). RDS Read Replicas → read scale. Aurora Replicas → read scale + failover. Aurora Global → cross-region active-passive. DynamoDB Global Tables → cross-region multi-active. RDS Proxy → connection pooling (Lambda/ECS use cases). ElastiCache in front of DB → reduce read load.</div></div></div>
+    </div>
+  </div>
+
+  <!-- Lambda vs EC2 -->
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">Lambda vs EC2 vs Fargate — The Compute Decision</span>
+      <span class="service-block-domain">COMPARE</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <table class="data-table" style="margin:16px;">
+        <thead><tr><th>Dimension</th><th>Lambda</th><th>EC2</th><th>Fargate</th></tr></thead>
+        <tbody>
+          <tr><td>Max run time</td><td class="bad">15 minutes</td><td class="good">Unlimited</td><td class="good">Unlimited</td></tr>
+          <tr><td>State</td><td class="bad">Stateless (ephemeral /tmp)</td><td class="good">Stateful possible</td><td>Stateless preferred</td></tr>
+          <tr><td>Scale to zero</td><td class="good">Yes, instant</td><td class="bad">No (min 1 instance)</td><td class="bad">No (min 1 task)</td></tr>
+          <tr><td>Cold start</td><td class="warn">Yes (VPC: slower)</td><td class="good">None</td><td class="warn">Slight (image pull)</td></tr>
+          <tr><td>Max memory</td><td>10 GB</td><td>Up to 24 TB (u-instances)</td><td>Up to 30 GB</td></tr>
+          <tr><td>Pricing model</td><td>Per GB-second + requests</td><td>Per hour (running)</td><td>Per vCPU-second + GB-second</td></tr>
+          <tr><td>OS access</td><td class="bad">No</td><td class="good">Full</td><td class="bad">No (container only)</td></tr>
+          <tr><td>Best for</td><td>Event-driven, short tasks, APIs</td><td>Long-running, stateful, OS-level</td><td>Microservices, no cluster mgmt</td></tr>
+        </tbody>
+      </table>
+      <div class="svc-row"><div class="svc-cell never"><div class="svc-cell-label">NEVER use Lambda when</div><div class="svc-cell-content">Tasks run longer than 15 minutes. You need stateful in-memory computation that persists between calls. You need GPU or specific hardware. You need OS-level access. You're doing heavy batch processing that would be more cost-effective on EC2 Spot.</div></div><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP: Lambda</div><div class="svc-cell-content">Lambda in VPC: by default Lambda is NOT in your VPC. You MUST configure VPC subnet + SG to access private resources. Lambda cost = GB × seconds. More memory = more CPU = possibly lower duration = possibly lower cost. Lambda Layers = shared code/deps, up to 5, 250MB total. Provisioned Concurrency eliminates cold starts but costs money even when not invoked.</div></div></div>
+      <div class="svc-row"><div class="svc-cell rule"><div class="svc-cell-label">Key Rule</div><div class="svc-cell-content">"Serverless" + "event-driven" + short-lived → Lambda. "No server management" + containers + microservices → Fargate. "Full control" + long-running + stateful + OS-level → EC2. Lambda charges by GB-second: optimize memory to minimize duration × memory product. Concurrency = max simultaneous executions; default 1000/region, configurable.</div></div></div>
+    </div>
+  </div>
+
+  <!-- SQS vs SNS vs EventBridge vs Kinesis -->
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">SQS vs SNS vs EventBridge vs Kinesis — Messaging & Streaming</span>
+      <span class="service-block-domain">COMPARE</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <table class="data-table" style="margin:16px;">
+        <thead><tr><th>Dimension</th><th>SQS</th><th>SNS</th><th>EventBridge</th><th>Kinesis Streams</th></tr></thead>
+        <tbody>
+          <tr><td>Pattern</td><td>Queue (pull)</td><td>Pub/Sub (push)</td><td>Event bus (rule-based)</td><td>Stream (shard-based)</td></tr>
+          <tr><td>Consumer model</td><td>One consumer per message</td><td>All subscribers get message</td><td>Rules route to targets</td><td class="good">Multiple independent consumers</td></tr>
+          <tr><td>Ordering</td><td>Standard: best-effort. FIFO: strict</td><td>None</td><td>None guaranteed</td><td>Per-shard ordering</td></tr>
+          <tr><td>Retention</td><td>1-14 days</td><td>No storage (push only)</td><td>Event archive possible</td><td>1-365 days</td></tr>
+          <tr><td>Replay</td><td class="bad">No</td><td class="bad">No</td><td class="good">Yes (archive + replay)</td><td class="good">Yes (within retention)</td></tr>
+          <tr><td>Throughput</td><td>Standard: unlimited. FIFO: 3000/s</td><td>Very high</td><td>Up to millions/s</td><td class="good">Very high (shards)</td></tr>
+          <tr><td>Best for</td><td>Decoupling, task queues, DLQ</td><td>Fan-out notifications</td><td>Cross-service events, cross-account</td><td>Real-time analytics, IoT, logs</td></tr>
+        </tbody>
+      </table>
+      <div class="svc-row"><div class="svc-cell never"><div class="svc-cell-label">NEVER confuse SQS and Kinesis</div><div class="svc-cell-content">SQS: message is consumed by ONE consumer then deleted. Kinesis: every consumer reads the full stream independently (like a TV broadcast vs a letter). If multiple systems need the same data simultaneously → Kinesis. If you just need to queue work → SQS.</div></div><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP</div><div class="svc-cell-content">SQS visibility timeout must be > Lambda execution time (rule of thumb: 6× Lambda timeout). If not, message is re-delivered before Lambda acknowledges it → duplicate processing. SNS cannot be used alone to buffer messages — it pushes instantly. SNS + SQS = fan-out with buffering. EventBridge ≠ messaging — it's event routing based on rules.</div></div></div>
+      <div class="svc-row"><div class="svc-cell rule"><div class="svc-cell-label">Key Rule</div><div class="svc-cell-content">Decouple app components, one processor per message → SQS. Notify multiple systems simultaneously → SNS. React to AWS service events + cross-account routing → EventBridge. Multiple independent consumers on same real-time data → Kinesis Data Streams. Batch delivery to S3/Redshift/OpenSearch → Kinesis Firehose (no code, near-real-time, auto-scale).</div></div></div>
+    </div>
+  </div>
+
+  <!-- CloudFront vs Global Accelerator -->
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">CloudFront vs Global Accelerator — The Edge Decision</span>
+      <span class="service-block-domain">COMPARE</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <table class="data-table" style="margin:16px;">
+        <thead><tr><th>Dimension</th><th>CloudFront</th><th>Global Accelerator</th></tr></thead>
+        <tbody>
+          <tr><td>Layer</td><td>L7 HTTP/HTTPS</td><td>L4 TCP/UDP</td></tr>
+          <tr><td>Caching</td><td class="good">Yes — content cached at edge</td><td class="bad">No caching</td></tr>
+          <tr><td>Static IPs</td><td class="bad">No (dynamic)</td><td class="good">Yes (2 Anycast IPs)</td></tr>
+          <tr><td>Protocol</td><td>HTTP/HTTPS only</td><td class="good">Any TCP/UDP</td></tr>
+          <tr><td>Routing</td><td>Nearest edge cache</td><td>Optimal path to healthy endpoint</td></tr>
+          <tr><td>Failover speed</td><td>DNS-based (minutes)</td><td class="good">Seconds (non-DNS)</td></tr>
+          <tr><td>Use case</td><td>Static assets, videos, web APIs</td><td>Gaming, IoT, real-time apps, non-HTTP</td></tr>
+          <tr><td>Custom origins</td><td class="good">ALB, EC2, S3, HTTP endpoint</td><td>ALB, NLB, EC2, Elastic IP</td></tr>
+        </tbody>
+      </table>
+      <div class="svc-row"><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP</div><div class="svc-cell-content">CloudFront cannot give you a static IP. If the question requires static IP + global routing → Global Accelerator. If the question is about caching content → CloudFront. "Static website with HTTPS and custom domain globally" = S3 + CloudFront + OAC + ACM (us-east-1!) + Route 53 Alias. ACM cert MUST be in us-east-1 for CloudFront, regardless of where your content is.</div></div><div class="svc-cell rule"><div class="svc-cell-label">Key Rule</div><div class="svc-cell-content">CloudFront = cache + HTTP delivery. Global Accelerator = routing + static IP + non-HTTP. They can be combined: NLB (static IP via GA) → ALB → EC2, or GA → ALB. If a question gives you "gaming server UDP" or "need to whitelist 2 IPs in a firewall" → Global Accelerator.</div></div></div>
+    </div>
+  </div>
+
+  <!-- VPC Endpoints -->
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">VPC Endpoints: Gateway vs Interface vs PrivateLink</span>
+      <span class="service-block-domain">NETWORKING</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <table class="data-table" style="margin:16px;">
+        <thead><tr><th>Type</th><th>Services</th><th>Mechanism</th><th>Cost</th><th>On-Prem Access</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Gateway Endpoint</strong></td><td>S3, DynamoDB only</td><td>Route table entry (no ENI)</td><td class="good">FREE</td><td class="bad">NO — VPC only</td></tr>
+          <tr><td><strong>Interface Endpoint</strong></td><td>Most AWS services (200+)</td><td>ENI with private IP in subnet</td><td class="warn">Hourly + data</td><td class="good">YES — via DX/VPN</td></tr>
+          <tr><td><strong>PrivateLink</strong></td><td>Custom services, SaaS</td><td>NLB + Interface Endpoint</td><td class="warn">Hourly + data</td><td class="good">YES</td></tr>
+        </tbody>
+      </table>
+      <div class="svc-row"><div class="svc-cell trap"><div class="svc-cell-label">CRITICAL EXAM TRAP</div><div class="svc-cell-content">Gateway Endpoints (S3 and DynamoDB) are ONLY accessible from within the VPC via route table entries. They are NOT accessible from on-premises via Direct Connect or VPN. This is one of the most common exam traps. For on-premises → S3/DynamoDB without internet, use Interface Endpoints (PrivateLink-based) which do create ENIs accessible over DX/VPN.</div></div><div class="svc-cell rule"><div class="svc-cell-label">Key Rule</div><div class="svc-cell-content">Always add S3 Gateway Endpoint to VPCs — it's free and eliminates NAT Gateway data processing charges for S3 traffic. For cross-VPC service exposure without peering → PrivateLink (Interface Endpoint Service). The NAT Gateway data processing fee is one of the biggest hidden costs on AWS. S3 Gateway Endpoint eliminates it for S3 traffic.</div></div></div>
+    </div>
+  </div>
+
+  <!-- Direct Connect vs VPN -->
+  <div class="service-block">
+    <div class="service-block-header" onclick="toggleBlock(this.parentElement)">
+      <span class="service-block-name">Direct Connect vs Site-to-Site VPN — Hybrid Connectivity</span>
+      <span class="service-block-domain">NETWORKING</span>
+      <span class="service-block-toggle">+</span>
+    </div>
+    <div class="service-block-body">
+      <table class="data-table" style="margin:16px;">
+        <thead><tr><th>Dimension</th><th>Direct Connect</th><th>Site-to-Site VPN</th></tr></thead>
+        <tbody>
+          <tr><td>Path</td><td>Dedicated physical line</td><td>Over public internet (IPSec tunnel)</td></tr>
+          <tr><td>Encrypted by default</td><td class="bad">NO</td><td class="good">YES (IPSec)</td></tr>
+          <tr><td>Speed</td><td>1 Gbps to 100 Gbps</td><td>Up to ~1.25 Gbps</td></tr>
+          <tr><td>Consistency</td><td class="good">Consistent bandwidth, lower latency</td><td class="bad">Variable (internet dependent)</td></tr>
+          <tr><td>Setup time</td><td class="bad">Weeks to months</td><td class="good">Hours</td></tr>
+          <tr><td>Cost</td><td class="bad">Higher (port + data)</td><td class="good">Lower</td></tr>
+          <tr><td>Redundancy</td><td>Need second DX or VPN as backup</td><td>Can have multiple VPN tunnels</td></tr>
+        </tbody>
+      </table>
+      <div class="svc-row"><div class="svc-cell trap"><div class="svc-cell-label">EXAM TRAP</div><div class="svc-cell-content">Direct Connect is NOT encrypted by default. For compliance requiring encryption over DX, add a VPN (IPSec) tunnel on top of the DX connection. "Secure dedicated link with encryption" = DX + VPN. The exam will try to make you choose between DX (fast, unencrypted) and VPN (slower, encrypted) and you must recognize when both are needed.</div></div><div class="svc-cell rule"><div class="svc-cell-label">Key Rule</div><div class="svc-cell-content">Large data volume + consistent bandwidth + compliance → DX. Quick setup + low cost + internet OK → VPN. Encryption over DX → DX + VPN (IPSec). DR/backup for DX → VPN as failover. Transit Gateway connects both VPN and DX to multiple VPCs simultaneously (hub-and-spoke).</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE 3: ARCHITECTURE PATTERNS ═══════════════════════════ -->
+<div class="page" id="p3">
+  <h1 class="page-title">Architecture Patterns</h1>
+  <p class="page-subtitle">Canonical patterns the exam tests. For each: when it's optimal, where it fails, what it costs.</p>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-name">3-Tier Web Application (HA)</div>
+      <div class="pattern-domains"><span class="domain-pip pip-s">SECURE</span><span class="domain-pip pip-r">RESILIENT</span><span class="domain-pip pip-c">COST</span></div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-section"><div class="pattern-section-label">Optimal when</div><ul><li>Traditional web app with variable traffic</li><li>SQL database with complex queries</li><li>Need session management + HA across AZs</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Failure modes</div><ul><li>Single AZ → AZ failure takes down app</li><li>No ASG → can't handle traffic spikes</li><li>RDS Single-AZ → database is SPOF</li><li>Public EC2 → direct internet exposure</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Cost optimization</div><ul><li>Reserved EC2 for base load (24/7)</li><li>Spot for additional burst capacity</li><li>RDS Reserved for the DB</li><li>S3 for static assets (offload from EC2)</li></ul></div>
+    </div>
+    <div style="padding:0 20px 20px;">
+      <div class="arch-flow">Internet → Route 53 (Alias) → ALB (multi-AZ, HTTPS)
+         ↓              ↓
+  EC2 ASG (AZ-a)   EC2 ASG (AZ-b)    [Private Subnets]
+         ↓              ↓
+       RDS Multi-AZ (Primary + Standby)
+       
+Security: SG allows ALB → EC2 only. SG allows EC2 → RDS only.
+EC2 in private subnets. NAT GW in public subnet for outbound.</div>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-name">Serverless API (Event-Driven)</div>
+      <div class="pattern-domains"><span class="domain-pip pip-r">RESILIENT</span><span class="domain-pip pip-h">PERF</span><span class="domain-pip pip-c">COST</span></div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-section"><div class="pattern-section-label">Optimal when</div><ul><li>Variable/unpredictable traffic</li><li>Scale to zero for cost savings</li><li>No long-running processes (&lt;15min)</li><li>Stateless request handling</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Failure modes</div><ul><li>Lambda cold starts → latency spikes</li><li>DynamoDB hot partitions → throttling</li><li>API GW timeout = 29s max (hard limit)</li><li>Lambda concurrency limits (1000 default)</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Mitigations</div><ul><li>Provisioned Concurrency → no cold starts</li><li>DynamoDB: well-distributed partition keys</li><li>DAX → microsecond read cache</li><li>Request Reserved Concurrency for critical functions</li></ul></div>
+    </div>
+    <div style="padding:0 20px 20px;">
+      <div class="arch-flow">Client → CloudFront → API Gateway (REST/HTTP API)
+                             ↓
+                    Lambda Function
+                    ↓           ↓
+              DynamoDB      ElastiCache (DAX)
+              
+Async events: S3 → EventBridge → Lambda → DynamoDB
+Fan-out: Lambda → SNS → SQS queues → Lambda consumers</div>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-name">Disaster Recovery — The Four Strategies</div>
+      <div class="pattern-domains"><span class="domain-pip pip-r">RESILIENT</span></div>
+    </div>
+    <div class="pattern-body" style="grid-template-columns: 1fr 1fr;">
+      <div class="pattern-section">
+        <div class="pattern-section-label">Backup & Restore (RPO: hours, RTO: hours, cost: $)</div>
+        <ul><li>Hourly S3 snapshots cross-region</li><li>RDS automated backups to secondary region</li><li>Restore from scratch during disaster</li><li>Lowest cost, slowest recovery</li></ul>
+      </div>
+      <div class="pattern-section">
+        <div class="pattern-section-label">Pilot Light (RPO: minutes, RTO: 10 min, cost: $$)</div>
+        <ul><li>DB running + replicating in DR region</li><li>Core AMIs and IaC ready but not running</li><li>Scale up compute on disaster declaration</li><li>Database is always "lit" — compute is not</li></ul>
+      </div>
+      <div class="pattern-section">
+        <div class="pattern-section-label">Warm Standby (RPO: seconds, RTO: minutes, cost: $$$)</div>
+        <ul><li>Full scaled-down stack running in DR</li><li>Scaled at 10-20% of production capacity</li><li>Scale up + flip DNS on disaster</li><li>Can handle some production load already</li></ul>
+      </div>
+      <div class="pattern-section">
+        <div class="pattern-section-label">Multi-Site Active/Active (RPO: ~0, RTO: ~0, cost: $$$$)</div>
+        <ul><li>Full production in 2+ regions</li><li>Route 53 routes traffic to all regions</li><li>Aurora Global or DynamoDB Global Tables</li><li>Most expensive, used for critical systems only</li></ul>
+      </div>
+    </div>
+    <div style="padding:0 20px 20px;">
+      <div class="callout"><strong>Exam rule:</strong> Match strategy to RPO/RTO requirements, then eliminate more expensive options. If RPO=hours and budget is limited → Backup+Restore. Don't pay for Active/Active when the requirements only need Pilot Light. Over-engineering is a cost failure.</div>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-name">Event-Driven Fan-Out Pattern</div>
+      <div class="pattern-domains"><span class="domain-pip pip-r">RESILIENT</span><span class="domain-pip pip-h">PERF</span></div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-section"><div class="pattern-section-label">Problem it solves</div><ul><li>One event → multiple independent processors</li><li>Each processor has different speed/reliability</li><li>A slow processor shouldn't block others</li><li>Need to retry failed processing per consumer</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">How it works</div><ul><li>Source publishes to SNS topic</li><li>SNS pushes to multiple SQS queues</li><li>Each queue has its own Lambda consumer</li><li>Each SQS has its own DLQ for failures</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Why not just SNS → Lambda?</div><ul><li>No buffering — overwhelms Lambda concurrency</li><li>No retry queue per consumer</li><li>One slow subscriber blocks others</li><li>SQS adds buffering + DLQ per consumer</li></ul></div>
+    </div>
+    <div style="padding:0 20px 20px;">
+      <div class="arch-flow">S3 Upload (or any event)
+        ↓
+   SNS Topic ("order-created")
+   ↙         ↓         ↘
+SQS-A      SQS-B      SQS-C    ← Each queue: independent retry + DLQ
+  ↓          ↓          ↓
+Lambda    Lambda    Lambda      ← Each Lambda: independent scaling</div>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-name">Data Lake + Analytics Pipeline</div>
+      <div class="pattern-domains"><span class="domain-pip pip-h">PERF</span><span class="domain-pip pip-c">COST</span></div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-section"><div class="pattern-section-label">Real-time path</div><ul><li>Kinesis Data Streams → Lambda (ms latency)</li><li>Lambda publishes metrics to CloudWatch</li><li>Or Lambda writes aggregates to DynamoDB</li><li>Good for: dashboards, fraud detection</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Batch/historical path</div><ul><li>Kinesis Firehose → S3 (Parquet format)</li><li>Glue Crawler → Data Catalog</li><li>Athena → SQL queries on S3</li><li>Good for: reports, ML training data</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Cost optimizations</div><ul><li>Parquet format = columnar = 85% less Athena scan cost</li><li>S3 partitioning (by date) = less data scanned</li><li>Firehose = serverless ingestion, no cluster management</li><li>Glue job bookmark = don't re-process old data</li></ul></div>
+    </div>
+    <div style="padding:0 20px 20px;">
+      <div class="arch-flow">Sources → Kinesis Data Streams
+                    ↓                    ↓
+           Lambda (real-time)    Kinesis Firehose
+                    ↓                    ↓
+            CloudWatch Metrics      S3 (Parquet/date-partitioned)
+            DynamoDB (hot data)          ↓
+                               Glue Crawler → Data Catalog
+                                            ↓
+                                      Athena (SQL)
+                                            ↓
+                                     QuickSight (BI)</div>
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-name">Hybrid Network Architecture</div>
+      <div class="pattern-domains"><span class="domain-pip pip-s">SECURE</span><span class="domain-pip pip-r">RESILIENT</span></div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-section"><div class="pattern-section-label">Primary connectivity</div><ul><li>Direct Connect: dedicated, consistent, unencrypted</li><li>DX + VPN = encrypted dedicated connection</li><li>DX Gateway: one DX to multiple VPCs/regions</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Failover strategy</div><ul><li>Primary: Direct Connect (speed + reliability)</li><li>Backup: Site-to-Site VPN (internet-based)</li><li>Route 53 health checks can detect DX failure</li><li>BGP routing handles failover automatically</li></ul></div>
+      <div class="pattern-section"><div class="pattern-section-label">Multi-VPC hub-and-spoke</div><ul><li>Transit Gateway: central hub for all VPCs + DX + VPN</li><li>Transitive routing supported (A→TGW→B)</li><li>Route tables control which VPCs talk to each other</li><li>Replaces N*(N-1)/2 peering connections</li></ul></div>
+    </div>
+    <div style="padding:0 20px 20px;">
+      <div class="arch-flow">On-Premises Data Center
+    ↓                    ↓
+Direct Connect         VPN (backup)
+    ↓                    ↓
+    Transit Gateway (hub)
+    ↙    ↓    ↘    ↓    ↘
+VPC-A VPC-B  VPC-C  VPC-D  VPC-E
+(prod)(dev)(shared-svc)(mgmt)(dr)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE 4: DECISION ENGINE ═══════════════════════════ -->
+<div class="page" id="p4">
+  <h1 class="page-title">The Decision Engine</h1>
+  <p class="page-subtitle">Train yourself to read a question and immediately extract constraints → patterns → eliminate → choose. This is the exam thinking loop.</p>
+
+  <h2 class="section-head">Step 1 — Extract the Constraint Stack</h2>
+  <p>Every question encodes 2-4 constraints. Your first job is to identify all of them before looking at the answers. The wrong answers are designed to satisfy <em>some</em> constraints but not all. The right answer satisfies every constraint simultaneously.</p>
+
+  <div class="card-grid">
+    <div class="card blue-l"><div class="card-label">Constraint Type: Scale</div><p style="font-size:13px;margin:0;">Keywords: "millions of users", "variable traffic", "spikes", "global". → Auto Scaling, ELB, DynamoDB, serverless, CloudFront, Global Accelerator. Ask: can this service scale automatically? What's the ceiling?</p></div>
+    <div class="card amber-l"><div class="card-label">Constraint Type: Latency</div><p style="font-size:13px;margin:0;">Keywords: "sub-millisecond", "real-time", "low latency globally". Latency hierarchy: in-memory (µs) → SSD (ms) → HDD (10s ms) → network → internet. Push data/compute closer to the user.</p></div>
+    <div class="card green-l"><div class="card-label">Constraint Type: Durability/Availability</div><p style="font-size:13px;margin:0;">Keywords: "99.999%", "never lose data", "survive region failure". → Multi-AZ for AZ failure, Multi-Region for region failure. S3 = 11 nines durability, 99.99% availability. Know the difference.</p></div>
+    <div class="card red-l"><div class="card-label">Constraint Type: Cost</div><p style="font-size:13px;margin:0;">Keywords: "cost-effective", "minimum cost", "limited budget". → Match purchase model to workload. Spot for batch, Reserved for 24/7, Serverless for variable. Always eliminate the most expensive technically-valid option.</p></div>
+    <div class="card purple-l"><div class="card-label">Constraint Type: Compliance/Security</div><p style="font-size:13px;margin:0;">Keywords: "HIPAA", "PCI", "audit trail", "customer-managed keys", "encryption in transit". → SSE-KMS for key control + audit, CloudHSM for FIPS 140-2 L3, VPC for network isolation, CloudTrail for audit.</p></div>
+    <div class="card teal-l"><div class="card-label">Constraint Type: Operational</div><p style="font-size:13px;margin:0;">Keywords: "no server management", "minimal operational overhead", "fully managed". → Eliminate self-managed options. Fargate over ECS/EC2. Aurora Serverless over RDS. DynamoDB over self-managed Cassandra.</p></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 class="section-head">Step 2 — The Compute Decision Tree</h2>
+
+  <div class="decision-node q">
+    <div class="decision-q">Do you need to run code / process requests?</div>
+    <div class="decision-options">
+      <div class="decision-option"><div class="cond">IF: Short-lived (&lt;15min) + event-driven + scale to zero</div><div class="ans">→ AWS Lambda</div><div class="sub">API Gateway triggers, S3 events, SQS triggers, EventBridge rules</div></div>
+      <div class="decision-option"><div class="cond">IF: Containers + no cluster management + microservices</div><div class="ans">→ Fargate on ECS</div><div class="sub">Define task, Fargate runs it. No EC2 to manage. Pay per vCPU-second.</div></div>
+      <div class="decision-option"><div class="cond">IF: Long-running + stateful + OS-level access needed</div><div class="ans">→ EC2</div><div class="sub">Use ASG for HA + scaling. Reserved/Spot for cost optimization. Placement groups for HPC.</div></div>
+      <div class="decision-option"><div class="cond">IF: Kubernetes required / existing K8s workloads</div><div class="ans">→ Amazon EKS</div><div class="sub">EKS Fargate = no node management. EKS Managed Nodes = some control. EKS Anywhere = on-prem.</div></div>
+    </div>
+  </div>
+
+  <h2 class="section-head">Step 3 — The Database Decision Tree</h2>
+  <div class="decision-node q">
+    <div class="decision-q">What is the data structure and access pattern?</div>
+    <div class="decision-options">
+      <div class="decision-option"><div class="cond">IF: Relational, complex SQL, unknown query patterns</div><div class="ans">→ Amazon Aurora (preferred) or RDS</div><div class="sub">Aurora: MySQL/Postgres compatible, 5× faster, auto-scales storage, Aurora Replicas for reads. RDS: broader engine options (Oracle, SQL Server, MariaDB).</div></div>
+      <div class="decision-option"><div class="cond">IF: Key-value / document, known access patterns, huge scale</div><div class="ans">→ DynamoDB</div><div class="sub">Single-digit ms at any scale. GSI for secondary access. DAX for microsecond reads. Global Tables for multi-region.</div></div>
+      <div class="decision-option"><div class="cond">IF: In-memory caching layer needed</div><div class="ans">→ ElastiCache Redis or Memcached</div><div class="sub">Redis: complex data, persistence, pub/sub, sorted sets. Memcached: simple cache, multi-threaded, no persistence. Redis = almost always the answer.</div></div>
+      <div class="decision-option"><div class="cond">IF: OLAP / data warehouse / analytical SQL</div><div class="ans">→ Amazon Redshift</div><div class="sub">Columnar storage. AQUA cache. Redshift Spectrum for S3 queries. Not for OLTP workloads.</div></div>
+    </div>
+  </div>
+
+  <h2 class="section-head">Step 4 — The Storage Decision Tree</h2>
+  <div class="decision-node q">
+    <div class="decision-q">What is the storage access model?</div>
+    <div class="decision-options">
+      <div class="decision-option"><div class="cond">IF: Single EC2 attached disk, random I/O</div><div class="ans">→ EBS gp3 (default) or io2 (high IOPS)</div><div class="sub">gp3: 3000 IOPS baseline, decouple IOPS from size. io2: up to 64K IOPS, Multi-Attach (same AZ, max 16). st1/sc1: throughput/cold HDD, not bootable.</div></div>
+      <div class="decision-option"><div class="cond">IF: Shared filesystem, many EC2, Linux, multi-AZ</div><div class="ans">→ Amazon EFS</div><div class="sub">Auto-scales. Thousands of concurrent connections. Standard (frequent) or IA (infrequent) storage classes. NFSv4. Linux only.</div></div>
+      <div class="decision-option"><div class="cond">IF: Object storage, backups, data lakes, static assets</div><div class="ans">→ Amazon S3</div><div class="sub">11 nines durability. Lifecycle policies for tiering. Use intelligent-tiering for unknown access patterns. CloudFront in front for global delivery.</div></div>
+      <div class="decision-option"><div class="cond">IF: On-prem + cloud hybrid file access</div><div class="ans">→ Storage Gateway (File/Volume/Tape)</div><div class="sub">File Gateway: NFS/SMB on-prem backed by S3. Volume Cached: primary in S3, cache on-prem. Volume Stored: primary on-prem, backup to S3. Tape: virtual tape library to Glacier.</div></div>
+    </div>
+  </div>
+
+  <h2 class="section-head">Step 5 — The HA/DR Decision Tree</h2>
+  <div class="decision-node q">
+    <div class="decision-q">What is the failure tolerance requirement?</div>
+    <div class="decision-options">
+      <div class="decision-option"><div class="cond">IF: Survive AZ failure, same region</div><div class="ans">→ Multi-AZ deployment</div><div class="sub">EC2 in multiple AZs behind ALB + ASG. RDS Multi-AZ. Aurora Multi-AZ. EFS is multi-AZ natively. Route 53 + health checks for failover.</div></div>
+      <div class="decision-option"><div class="cond">IF: Survive region failure, data consistency</div><div class="ans">→ Multi-Region + replication</div><div class="sub">Aurora Global Database (&lt;1s RPO). DynamoDB Global Tables (multi-active). S3 CRR. Route 53 latency/failover routing across regions.</div></div>
+      <div class="decision-option"><div class="cond">IF: RPO/RTO in hours, limited budget</div><div class="ans">→ Backup and Restore</div><div class="sub">Automated snapshots cross-region. S3 CRR for backups. CloudFormation to rebuild infra. AWS Backup for centralized management.</div></div>
+      <div class="decision-option"><div class="cond">IF: RPO minutes, RTO minutes, moderate budget</div><div class="ans">→ Pilot Light or Warm Standby</div><div class="sub">Pilot Light: DB running in DR, compute off. Warm Standby: scaled-down full stack in DR. Scale up on disaster. Flip Route 53 DNS.</div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 class="section-head">The Elimination Framework</h2>
+  <p>After identifying constraints, apply these elimination filters to the answer choices in order:</p>
+
+  <div class="card-grid">
+    <div class="card red-l"><div class="card-label">Eliminate First: Security Violations</div><p style="font-size:13px;margin:0;">Any answer that stores credentials in code, gives more than least privilege, or exposes data without encryption. Hard security violations = instant elimination regardless of performance benefits.</p></div>
+    <div class="card red-l"><div class="card-label">Eliminate Second: Constraint Violations</div><p style="font-size:13px;margin:0;">Answer doesn't satisfy a hard requirement (RPO, latency SLA, compliance regulation, OS requirement). If the question says "sub-millisecond" and the answer uses S3 → eliminate.</p></div>
+    <div class="card amber-l"><div class="card-label">Eliminate Third: Over-Engineering</div><p style="font-size:13px;margin:0;">The most expensive / complex option that technically works. Unless the question explicitly requires 0 RPO/RTO, eliminate Multi-Site Active/Active. The exam penalizes overkill.</p></div>
+    <div class="card green-l"><div class="card-label">Choose: Best Remaining Option</div><p style="font-size:13px;margin:0;">From remaining options, pick the most managed (least operational overhead) and most cost-efficient that satisfies ALL constraints. AWS prefers managed services over self-managed.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE 5: EXAM TRAPS ═══════════════════════════ -->
+<div class="page" id="p5">
+  <h1 class="page-title">Exam Traps & Pattern Recognition</h1>
+  <p class="page-subtitle">The exact misconceptions AWS embeds in distractors. Know these and you don't get fooled.</p>
+
+  <h2 class="section-head">Keyword → Solution Mapping</h2>
+  <p>Train yourself to read these keywords and immediately know the solution category. The exam encodes the answer in the scenario language.</p>
+
+  <div class="keyword-grid">
+    <div class="keyword-item"><span class="keyword-trigger">decouple</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>SQS</strong> for async decoupling. SNS for fan-out. SQS + SNS for fan-out with buffering.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">auto-rotation</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Secrets Manager</strong> — only service with built-in rotation. Parameter Store cannot auto-rotate.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">SQL injection / XSS</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>AWS WAF</strong> — Layer 7 inspection. Not Shield (DDoS), not SG (Layer 4 only).</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">DDoS protection</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Shield Standard</strong> (free, always on) or <strong>Shield Advanced</strong> ($3K/mo, 24/7 DRT, Layer 7).</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">static IP global routing</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Global Accelerator</strong> — 2 static Anycast IPs. CloudFront = dynamic IPs.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">PII discovery / classify data</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Amazon Macie</strong> — ML-based sensitive data discovery in S3. Not GuardDuty (threats), not Inspector (vulns).</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">threat detection / malicious IPs</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>GuardDuty</strong> — analyzes CloudTrail, DNS, VPC Flow Logs. ML-based threat intelligence.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">vulnerability scanning / CVE</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Amazon Inspector</strong> — scans EC2 (SSM agent), Lambda, ECR images. Not GuardDuty.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">audit trail / key usage log</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>CloudTrail</strong> — logs all API calls. KMS CloudTrail = key usage audit. Cannot be disabled on management events.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">customer-managed keys / compliance</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>SSE-KMS with CMK</strong> — you control key policy, every use logged. SSE-S3 = no customer control.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">serverless + no management</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Lambda + Fargate + DynamoDB + Aurora Serverless</strong>. Eliminate any option with EC2, ECS/EC2, self-managed anything.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">multiple independent consumers same data</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Kinesis Data Streams</strong> — each consumer group reads full stream independently. SQS = one consumer per message.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">on-premises to AWS private</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Direct Connect</strong> (dedicated) or <strong>VPN</strong> (encrypted internet). DX + VPN = encrypted dedicated.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">share AWS resources across accounts</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>AWS RAM</strong> (Resource Access Manager) — share subnets, Transit Gateway, Route 53 Resolver rules without peering.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">cross-account access control org-wide</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Service Control Policies (SCPs)</strong> — applies to entire OU. Restricts, does NOT grant. Does NOT affect management account.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">corporate SSO / Active Directory</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>IAM Identity Center</strong> (SSO) + AD Connector or AWS Managed AD. SAML 2.0 for federation.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">connection pool / too many DB connections</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>RDS Proxy</strong> — multiplexes application connections to a smaller pool. Lambda + RDS = always use RDS Proxy.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">poison-pill messages / failed messages</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Dead Letter Queue (DLQ)</strong> — after maxReceiveCount failures, message moves to DLQ for inspection.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">deploy same stack to 50 accounts</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>CloudFormation StackSets</strong> — deploy across multiple accounts/regions in one operation from a management account.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">resource config compliance drift</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>AWS Config</strong> — records config history, evaluates compliance rules. Does NOT prevent changes. Use with auto-remediation (SSM) for auto-fix.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">near real-time delivery to S3</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Kinesis Data Firehose</strong> — fully managed, no code, 60s buffer minimum, auto-scales. Transforms via Lambda. Targets: S3, Redshift, OpenSearch.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">global static website HTTPS + custom domain</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>S3 + CloudFront + OAC + ACM (us-east-1) + Route 53 Alias</strong>. ACM cert MUST be in us-east-1 for CloudFront.</div></div>
+    <div class="keyword-item"><span class="keyword-trigger">hybrid file sharing / NFS to S3</span><span class="keyword-arrow">→</span><div class="keyword-answer"><strong>Storage Gateway File Gateway</strong> — presents NFS/SMB interface on-prem, backed by S3. DataSync = scheduled migration, not ongoing sharing.</div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2 class="section-head">The 10 Hardest Traps (Exam Killer Facts)</h2>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #1 — RDS Multi-AZ ≠ Read Replica</div><p style="font-size:13px;margin:0;">The Multi-AZ standby is completely invisible to your application. It only exists for failover. It cannot serve reads. If the answer says "use Multi-AZ standby to handle read traffic" → immediately eliminate. For reads → Read Replicas (async) or Aurora Replicas (sync-capable).</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #2 — Gateway Endpoints ≠ Accessible from On-Premises</div><p style="font-size:13px;margin:0;">S3 and DynamoDB Gateway Endpoints are VPC-route-table entries only. Traffic from on-premises via Direct Connect or VPN cannot use them. For on-premises → S3/DynamoDB without internet, use Interface Endpoints (PrivateLink-based). This distinction kills candidates who know "use VPC Endpoint for private S3 access" but miss the on-premises qualification.</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #3 — VPC Peering is NOT Transitive</div><p style="font-size:13px;margin:0;">A↔B peered and B↔C peered does NOT mean A can reach C. Explicit A↔C peering is required, or use Transit Gateway (which does support transitive routing). The exam will describe 3 VPCs and ask how to connect them all. VPC peering = n(n-1)/2 connections for n VPCs. TGW = one hub.</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #4 — SQS Visibility Timeout Must Exceed Lambda Duration</div><p style="font-size:13px;margin:0;">If SQS visibility timeout (5s) < Lambda execution time (8s), the message becomes visible again before Lambda finishes → it gets picked up again → duplicates. Set SQS visibility timeout to at least 6× Lambda function timeout. The symptom is "Lambda processes same message multiple times."</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #5 — Direct Connect is NOT Encrypted</div><p style="font-size:13px;margin:0;">Direct Connect is a dedicated physical line — no encryption at the DX layer. AWS and customer connect physically but the traffic is not encrypted by default. For encryption over DX, add an IPSec VPN tunnel on top. "Secure dedicated low-latency connection" = DX + VPN overlay.</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #6 — NACL vs Security Group Evaluation</div><p style="font-size:13px;margin:0;">NACLs are stateless (must allow both inbound AND outbound, including ephemeral ports 1024-65535 for return traffic). NACLs evaluate rules in ascending number order — first match wins. Security Groups are stateful (return traffic automatic), evaluate ALL rules (no ordering), and have ONLY allow rules. SG applies at instance/ENI level. NACL applies at subnet level.</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #7 — Lambda VPC = NOT Automatic</div><p style="font-size:13px;margin:0;">Lambda functions do NOT run in your VPC by default. They run in the AWS Lambda service VPC (with internet access). To access private VPC resources (RDS, ElastiCache), you must explicitly configure VPC settings (subnet IDs + security group IDs). Lambda then creates an ENI. Without this config, Lambda cannot reach private resources regardless of IAM permissions.</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #8 — S3 Versioning + Delete = Delete Marker</div><p style="font-size:13px;margin:0;">When you DELETE an object in a versioned bucket WITHOUT specifying a version ID, S3 adds a delete marker — the data is not actually deleted. All previous versions are intact and recoverable by deleting the delete marker. When you DELETE a specific version ID → that version is permanently gone. MFA Delete requires MFA to delete versions or change versioning state.</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #9 — SCPs Don't Grant Permissions</div><p style="font-size:13px;margin:0;">Service Control Policies only restrict what accounts in an OU can do. They never grant permissions. Even if an SCP allows everything, a user still needs IAM policies granting explicit access. SCP + IAM policy = the intersection. SCPs don't affect the management (root) account of the organization. SCPs don't affect service-linked roles.</p></div>
+
+  <div class="card red-l" style="margin-bottom:12px;"><div class="card-label">Trap #10 — ACM Certificate Region for CloudFront</div><p style="font-size:13px;margin:0;">CloudFront is a global service but its ACM certificates MUST be in us-east-1 (N. Virginia), regardless of where your origin is. If you create the cert in eu-west-1, you cannot attach it to CloudFront. For ALBs in other regions, create the ACM cert in that region. This is a frequently tested, easy-to-miss detail.</p></div>
+</div>
+
+<!-- ═══════════════════════════ PAGE 6: 50 HIGH-YIELD CONCEPTS ═══════════════════════════ -->
+<div class="page" id="p6">
+  <h1 class="page-title">50 High-Yield Concepts</h1>
+  <p class="page-subtitle">The 50 concepts that appear most frequently across SAA-C03 scenarios. Know all of these deeply.</p>
+  <div class="concepts-grid" id="conceptsList"></div>
+</div>
+
+<!-- ═══════════════════════════ PAGE 7: CHEAT SHEET ═══════════════════════════ -->
+<div class="page" id="p7">
+  <h1 class="page-title">Decision Rule Cheat Sheet</h1>
+  <p class="page-subtitle">Condensed rules for exam-speed recall. When you see X, the answer is Y. No exceptions.</p>
+
+  <div class="two-col">
+    <div>
+      <div class="cheat-section">
+        <h3 class="sub-head">Compute</h3>
+        <div class="cheat-rule"><strong>Short tasks + event-driven + scale to zero</strong> <span class="arrow">→</span> Lambda</div>
+        <div class="cheat-rule"><strong>Containers + no cluster management</strong> <span class="arrow">→</span> Fargate</div>
+        <div class="cheat-rule"><strong>Long-running + stateful + OS access</strong> <span class="arrow">→</span> EC2</div>
+        <div class="cheat-rule"><strong>Kubernetes required</strong> <span class="arrow">→</span> EKS</div>
+        <div class="cheat-rule"><strong>Lambda cold starts must be eliminated</strong> <span class="arrow">→</span> Provisioned Concurrency</div>
+        <div class="cheat-rule"><strong>Lambda + RDS = too many connections</strong> <span class="arrow">→</span> RDS Proxy</div>
+        <div class="cheat-rule"><strong>Batch + fault-tolerant + restartable</strong> <span class="arrow">→</span> Spot Instances</div>
+        <div class="cheat-rule"><strong>24/7 steady-state workload, 3yr known</strong> <span class="arrow">→</span> Reserved Instance or Savings Plan</div>
+      </div>
+
+      <div class="cheat-section">
+        <h3 class="sub-head">Storage</h3>
+        <div class="cheat-rule"><strong>Single EC2 disk, random I/O</strong> <span class="arrow">→</span> EBS gp3</div>
+        <div class="cheat-rule"><strong>High IOPS DB + multi-attach</strong> <span class="arrow">→</span> EBS io2</div>
+        <div class="cheat-rule"><strong>Shared Linux filesystem, multi-AZ</strong> <span class="arrow">→</span> EFS</div>
+        <div class="cheat-rule"><strong>Windows SMB + Active Directory</strong> <span class="arrow">→</span> FSx for Windows</div>
+        <div class="cheat-rule"><strong>HPC/ML high-throughput + S3 integration</strong> <span class="arrow">→</span> FSx for Lustre</div>
+        <div class="cheat-rule"><strong>Unlimited object storage + backups</strong> <span class="arrow">→</span> S3</div>
+        <div class="cheat-rule"><strong>Known access patterns + tiering</strong> <span class="arrow">→</span> S3 Lifecycle Rules</div>
+        <div class="cheat-rule"><strong>Unknown per-object access patterns + ms retrieval</strong> <span class="arrow">→</span> S3 Intelligent-Tiering</div>
+        <div class="cheat-rule"><strong>Archive, retrieval 12hrs acceptable</strong> <span class="arrow">→</span> S3 Glacier Flexible / Deep Archive</div>
+        <div class="cheat-rule"><strong>Archive, ms retrieval still needed</strong> <span class="arrow">→</span> S3 Glacier Instant Retrieval</div>
+        <div class="cheat-rule"><strong>On-prem NFS access backed by S3</strong> <span class="arrow">→</span> Storage Gateway File Gateway</div>
+        <div class="cheat-rule"><strong>Scheduled migration to AWS</strong> <span class="arrow">→</span> DataSync</div>
+        <div class="cheat-rule"><strong>Physical bulk migration &gt;weeks</strong> <span class="arrow">→</span> Snowball Edge or Snowmobile</div>
+      </div>
+
+      <div class="cheat-section">
+        <h3 class="sub-head">Networking</h3>
+        <div class="cheat-rule"><strong>Layer 7 routing (path/host/header)</strong> <span class="arrow">→</span> ALB</div>
+        <div class="cheat-rule"><strong>Layer 4, static IP, ultra-low latency</strong> <span class="arrow">→</span> NLB</div>
+        <div class="cheat-rule"><strong>Inline firewall / IDS / IPS appliance</strong> <span class="arrow">→</span> GWLB</div>
+        <div class="cheat-rule"><strong>HTTP caching CDN global</strong> <span class="arrow">→</span> CloudFront</div>
+        <div class="cheat-rule"><strong>Static IP + TCP/UDP global routing + fast failover</strong> <span class="arrow">→</span> Global Accelerator</div>
+        <div class="cheat-rule"><strong>Private → internet outbound only</strong> <span class="arrow">→</span> NAT Gateway in PUBLIC subnet</div>
+        <div class="cheat-rule"><strong>S3/DynamoDB private access from VPC</strong> <span class="arrow">→</span> Gateway Endpoint (free)</div>
+        <div class="cheat-rule"><strong>AWS services private access from on-prem</strong> <span class="arrow">→</span> Interface Endpoint (PrivateLink)</div>
+        <div class="cheat-rule"><strong>Cross-VPC service exposure without peering</strong> <span class="arrow">→</span> PrivateLink</div>
+        <div class="cheat-rule"><strong>Hub-and-spoke multi-VPC + on-prem</strong> <span class="arrow">→</span> Transit Gateway</div>
+        <div class="cheat-rule"><strong>DNS failover + health checks</strong> <span class="arrow">→</span> Route 53 Failover routing</div>
+        <div class="cheat-rule"><strong>Route by user location</strong> <span class="arrow">→</span> Route 53 Geolocation</div>
+        <div class="cheat-rule"><strong>Route by lowest latency</strong> <span class="arrow">→</span> Route 53 Latency routing</div>
+        <div class="cheat-rule"><strong>Dedicated private line on-prem</strong> <span class="arrow">→</span> Direct Connect</div>
+        <div class="cheat-rule"><strong>Encrypted DX</strong> <span class="arrow">→</span> DX + VPN (IPSec overlay)</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cheat-section">
+        <h3 class="sub-head">Database</h3>
+        <div class="cheat-rule"><strong>Complex SQL + ACID + existing schema</strong> <span class="arrow">→</span> Aurora (MySQL/Postgres)</div>
+        <div class="cheat-rule"><strong>Key-based access + infinite scale + serverless</strong> <span class="arrow">→</span> DynamoDB</div>
+        <div class="cheat-rule"><strong>Microsecond reads + DynamoDB</strong> <span class="arrow">→</span> DynamoDB + DAX</div>
+        <div class="cheat-rule"><strong>Cross-region active-active NoSQL</strong> <span class="arrow">→</span> DynamoDB Global Tables</div>
+        <div class="cheat-rule"><strong>Cross-region active-passive SQL</strong> <span class="arrow">→</span> Aurora Global Database</div>
+        <div class="cheat-rule"><strong>RDS read scaling</strong> <span class="arrow">→</span> Read Replicas (NOT Multi-AZ standby)</div>
+        <div class="cheat-rule"><strong>In-memory caching + complex data structures</strong> <span class="arrow">→</span> ElastiCache Redis</div>
+        <div class="cheat-rule"><strong>Simple caching + multi-thread + no persistence</strong> <span class="arrow">→</span> ElastiCache Memcached</div>
+        <div class="cheat-rule"><strong>Analytical SQL + data warehouse</strong> <span class="arrow">→</span> Redshift</div>
+        <div class="cheat-rule"><strong>Ad-hoc SQL queries on S3 data</strong> <span class="arrow">→</span> Athena</div>
+        <div class="cheat-rule"><strong>Graph relationships</strong> <span class="arrow">→</span> Neptune</div>
+        <div class="cheat-rule"><strong>DB migration (heterogeneous)</strong> <span class="arrow">→</span> DMS + Schema Conversion Tool</div>
+      </div>
+
+      <div class="cheat-section">
+        <h3 class="sub-head">Security</h3>
+        <div class="cheat-rule"><strong>Explicit DENY evaluation order</strong> <span class="arrow">→</span> Deny &gt; Allow &gt; Implicit Deny (always)</div>
+        <div class="cheat-rule"><strong>EC2 accessing AWS services</strong> <span class="arrow">→</span> IAM Role + Instance Profile (never access keys)</div>
+        <div class="cheat-rule"><strong>Auto-rotating secrets</strong> <span class="arrow">→</span> Secrets Manager (not Parameter Store)</div>
+        <div class="cheat-rule"><strong>Config + audit trail for keys</strong> <span class="arrow">→</span> SSE-KMS with CMK + CloudTrail</div>
+        <div class="cheat-rule"><strong>FIPS 140-2 Level 3 compliance</strong> <span class="arrow">→</span> CloudHSM (not KMS)</div>
+        <div class="cheat-rule"><strong>L7 web attacks (SQLi, XSS)</strong> <span class="arrow">→</span> WAF (not Shield, not SG)</div>
+        <div class="cheat-rule"><strong>DDoS mitigation L3/L4</strong> <span class="arrow">→</span> Shield Standard (free, automatic)</div>
+        <div class="cheat-rule"><strong>Behavioral threat detection</strong> <span class="arrow">→</span> GuardDuty</div>
+        <div class="cheat-rule"><strong>Software vulnerability scanning</strong> <span class="arrow">→</span> Inspector</div>
+        <div class="cheat-rule"><strong>S3 PII classification</strong> <span class="arrow">→</span> Macie</div>
+        <div class="cheat-rule"><strong>Org-wide permission restriction</strong> <span class="arrow">→</span> SCP on OU (not IAM)</div>
+        <div class="cheat-rule"><strong>Federate corporate AD with AWS</strong> <span class="arrow">→</span> IAM Identity Center + AD Connector</div>
+        <div class="cheat-rule"><strong>TLS certificates for ALB/CloudFront</strong> <span class="arrow">→</span> ACM (free, auto-renew)</div>
+      </div>
+
+      <div class="cheat-section">
+        <h3 class="sub-head">Messaging / Analytics</h3>
+        <div class="cheat-rule"><strong>Async task queue, one consumer</strong> <span class="arrow">→</span> SQS Standard</div>
+        <div class="cheat-rule"><strong>Strict ordering + exactly-once</strong> <span class="arrow">→</span> SQS FIFO</div>
+        <div class="cheat-rule"><strong>Pub/sub + email + SMS + push</strong> <span class="arrow">→</span> SNS</div>
+        <div class="cheat-rule"><strong>Fan-out with buffering</strong> <span class="arrow">→</span> SNS → SQS</div>
+        <div class="cheat-rule"><strong>Multiple consumers + same real-time stream</strong> <span class="arrow">→</span> Kinesis Data Streams</div>
+        <div class="cheat-rule"><strong>No-code ingestion to S3/Redshift</strong> <span class="arrow">→</span> Kinesis Firehose</div>
+        <div class="cheat-rule"><strong>React to AWS events + cross-account routing</strong> <span class="arrow">→</span> EventBridge</div>
+        <div class="cheat-rule"><strong>Multi-step workflow + error handling</strong> <span class="arrow">→</span> Step Functions</div>
+        <div class="cheat-rule"><strong>Failed messages after retries</strong> <span class="arrow">→</span> DLQ (SQS)</div>
+        <div class="cheat-rule"><strong>ETL + schema discovery</strong> <span class="arrow">→</span> AWS Glue</div>
+        <div class="cheat-rule"><strong>Big data processing (Spark/Hadoop)</strong> <span class="arrow">→</span> EMR</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE 8: MOCK EXAM ═══════════════════════════ -->
+<div class="page" id="p8">
+  <h1 class="page-title">Mock Exam</h1>
+  <p class="page-subtitle">20 high-difficulty questions grounded in the official exam blueprint. Answer every question by reading all options before choosing.</p>
+
+  <div class="score-bar">
+    <div><div class="score-num" id="mockScore">0/0</div><div class="score-label">SCORE</div></div>
+    <div style="margin-left:16px;"><div class="score-num" id="mockPct" style="font-size:16px;color:var(--ink3);">—</div><div class="score-label">ACCURACY</div></div>
+    <button id="resetExam" onclick="resetMock()">↺ RESET</button>
+  </div>
+
+  <div id="mockQuestions"></div>
+</div>
+
+<script>
+// ═══════════════════════════════
+//  NAV
+// ═══════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function toggleBlock(el) {
+  el.classList.toggle('open');
+}
+
+// ═══════════════════════════════
+//  50 CONCEPTS DATA
+// ═══════════════════════════════
+const concepts = [
+  { title: "IAM Policy Evaluation Order", desc: "Explicit Deny > Explicit Allow > Implicit Deny. A deny in any policy (SCP, resource-based, identity-based) wins unconditionally.", domain: "s" },
+  { title: "RDS Multi-AZ vs Read Replica", desc: "Multi-AZ = failover only (standby unreadable). Read Replicas = read scaling (async, readable, promotable). Never confuse these.", domain: "r" },
+  { title: "Aurora vs RDS Architecture", desc: "Aurora: 6 copies/3 AZs in storage layer, auto-scales to 128TB, up to 15 replicas. RDS: manual Multi-AZ, up to 5 read replicas.", domain: "h" },
+  { title: "Lambda Concurrency Model", desc: "Default 1000/region. Reserved concurrency = guaranteed allocation. Provisioned concurrency = pre-warmed (no cold starts, costs money idle).", domain: "h" },
+  { title: "S3 Storage Classes", desc: "Standard → IA (30d min) → Glacier Instant (90d) → Glacier Flexible (90d, min-hrs) → Glacier Deep (180d, 12hr+). Intelligent-Tiering for unknown patterns.", domain: "c" },
+  { title: "EBS Volume Types", desc: "gp3: 3000 IOPS baseline, decouple IOPS/size. io2: 64K IOPS, Multi-Attach. st1: throughput HDD (not bootable). sc1: cold HDD (not bootable).", domain: "h" },
+  { title: "DR Strategy RPO/RTO", desc: "Backup+Restore: hrs/hrs ($). Pilot Light: min/min ($$). Warm Standby: sec/min ($$$). Active/Active: ~0/~0 ($$$$). Match to requirements, don't overbuild.", domain: "r" },
+  { title: "VPC Peering Non-Transitivity", desc: "A↔B and B↔C does NOT mean A↔C. Must create direct peering or use Transit Gateway for transitive routing.", domain: "r" },
+  { title: "NACL Stateless vs SG Stateful", desc: "SG stateful: return traffic automatic. NACL stateless: must allow ephemeral ports for return traffic. NACL rules: first match in numeric order wins.", domain: "s" },
+  { title: "CloudFront + ACM Certificate Region", desc: "ACM certs for CloudFront MUST be in us-east-1 regardless of origin location. For ALBs, cert must be in same region as ALB.", domain: "s" },
+  { title: "SQS Visibility Timeout Rule", desc: "Set visibility timeout ≥ 6× Lambda function timeout. Otherwise message reappears before Lambda finishes → duplicate processing.", domain: "r" },
+  { title: "Gateway vs Interface VPC Endpoint", desc: "Gateway (S3, DynamoDB): free, route table only, VPC-internal only. Interface (all other services): ENI, hourly cost, accessible from on-prem via DX/VPN.", domain: "s" },
+  { title: "Direct Connect Encryption", desc: "DX is NOT encrypted by default — it's a physical dedicated line. Add VPN (IPSec) on top for encryption. 'Secure encrypted dedicated link' = DX + VPN.", domain: "s" },
+  { title: "Transit Gateway vs VPC Peering", desc: "Peering: non-transitive, n(n-1)/2 connections, simple. TGW: transitive, hub-and-spoke, route tables, supports VPN and DX, costs per attachment.", domain: "h" },
+  { title: "Lambda VPC Configuration", desc: "Lambda is NOT in your VPC by default. Must configure VPC subnet IDs + SG to access private resources. Lambda then creates ENI in your subnet.", domain: "r" },
+  { title: "Kinesis vs SQS Consumer Model", desc: "SQS: one consumer per message (job queue). Kinesis: all consumer groups read full stream independently (fan-out read). Multiple independent consumers = Kinesis.", domain: "h" },
+  { title: "DynamoDB GSI vs LSI", desc: "LSI: same partition key, different sort key, created at table creation only, shares RCU/WCU. GSI: new partition+sort key, created anytime, own RCU/WCU, eventually consistent.", domain: "h" },
+  { title: "ElastiCache Redis vs Memcached", desc: "Redis: persistence, pub/sub, sorted sets, geo commands, replication, complex data. Memcached: simple cache, multi-thread, no persistence. Redis = almost always the answer.", domain: "h" },
+  { title: "SNS + SQS Fan-Out Pattern", desc: "SNS topic → multiple SQS queues → multiple Lambda consumers. Gives each consumer its own buffer, retry logic, and DLQ. Essential for resilient parallel processing.", domain: "r" },
+  { title: "S3 CRR Requirements", desc: "Cross-Region Replication requires versioning enabled on BOTH source and destination buckets. Only replicates objects added AFTER setup. Existing objects need S3 Batch Replication.", domain: "r" },
+  { title: "ALB vs NLB vs GWLB", desc: "ALB: L7, HTTP/S routing by path/host/header. NLB: L4, TCP/UDP, static IP, ultra-low latency. GWLB: L3, inline bump-in-wire for virtual appliances, GENEVE protocol.", domain: "h" },
+  { title: "CloudFront vs Global Accelerator", desc: "CF: L7 HTTP caching CDN, dynamic IPs. GA: L4 TCP/UDP, static Anycast IPs, routing only (no cache), fast failover. Non-HTTP or static IP = GA.", domain: "h" },
+  { title: "Secrets Manager vs Parameter Store", desc: "Secrets Manager: auto-rotation, cross-region replication, native RDS integration, costs per secret. Parameter Store: free tier, no auto-rotation, good for config values.", domain: "s" },
+  { title: "SSE-S3 vs SSE-KMS vs SSE-C", desc: "SSE-S3: AWS manages keys, no audit trail. SSE-KMS+CMK: customer controls key policy, every use in CloudTrail. SSE-C: customer provides key per request, AWS doesn't store it.", domain: "s" },
+  { title: "S3 Versioning and Delete Markers", desc: "DELETE without version ID → delete marker (recoverable). DELETE with version ID → permanent deletion. MFA Delete protects version deletion. Object Lock = WORM.", domain: "s" },
+  { title: "EC2 Purchasing Options", desc: "On-Demand: flexible, no commit. Reserved (1/3yr): up to 72%, steady-state. Savings Plan: flexible RI alternative. Spot: up to 90%, fault-tolerant batch. Dedicated Host: BYOL, compliance.", domain: "c" },
+  { title: "Auto Scaling Scaling Policies", desc: "Target Tracking: keep metric at target (simplest, recommended). Step: scale based on metric ranges. Scheduled: known patterns. Predictive: ML forecast. All can coexist.", domain: "h" },
+  { title: "Route 53 Routing Policies", desc: "Simple: random. Weighted: A/B testing. Latency: lowest latency. Geolocation: user country. Failover: active-passive with health checks. Multi-value: up to 8 healthy records.", domain: "r" },
+  { title: "SCP vs IAM Policy Interaction", desc: "SCP restricts what accounts in OU can do. IAM grants what principals can do. Effective permission = intersection. SCP never grants — only limits. Doesn't affect management account.", domain: "s" },
+  { title: "ECS Task Role vs Instance Role", desc: "Instance Role: permissions for EC2 host (pull from ECR, write logs). Task Role: permissions for the container's application code. These are different roles, both required.", domain: "s" },
+  { title: "Kinesis Firehose vs Data Streams", desc: "Firehose: serverless delivery to S3/Redshift/OpenSearch, no code, 60s buffer, auto-scale. Data Streams: real-time custom consumers, shards, 1-365 day retention, replay capable.", domain: "h" },
+  { title: "Step Functions Standard vs Express", desc: "Standard: up to 1yr, at-most-once, audit history, more expensive. Express: up to 5min, at-least-once, cheaper, high-rate workflows (IoT, streaming).", domain: "h" },
+  { title: "CloudTrail vs CloudWatch vs Config", desc: "CloudTrail: WHO did WHAT API call WHEN. CloudWatch: METRICS and LOGS for operational monitoring. Config: WHAT did resources look like HISTORICALLY (compliance, drift).", domain: "s" },
+  { title: "GuardDuty vs Inspector vs Macie", desc: "GuardDuty: behavioral threat detection (malicious IPs, IAM anomalies) from logs. Inspector: CVE/vulnerability scanning on EC2/Lambda/ECR. Macie: PII discovery in S3 objects.", domain: "s" },
+  { title: "CloudFormation StackSets", desc: "Deploy same CFn template across multiple AWS accounts and regions in one operation. Use with AWS Organizations for automatic deployment to new accounts.", domain: "r" },
+  { title: "NAT Gateway Cost Trap", desc: "NAT GW has two charges: hourly rate + data processing per GB. EC2 → S3 same-region via NAT GW incurs data processing fee. Use S3 Gateway Endpoint (free) to eliminate it.", domain: "c" },
+  { title: "RDS Proxy Use Case", desc: "Multiplexes many short-lived application connections to a smaller pool of DB connections. Essential pattern for Lambda + RDS (Lambda opens new connection per invocation).", domain: "h" },
+  { title: "Aurora Serverless vs RDS", desc: "Aurora Serverless v2: auto-scales ACUs by 0.5 increments. Scales to 0 (minimum cost). Good for unpredictable or intermittent workloads. RDS: fixed instance size, manual scaling.", domain: "c" },
+  { title: "EFS vs EBS Multi-Attach", desc: "EFS: multi-AZ, Linux, POSIX, unlimited scale. EBS Multi-Attach: io2 only, same AZ only, max 16 instances, needs cluster-aware FS. EFS almost always wins for shared storage.", domain: "h" },
+  { title: "DynamoDB Capacity Modes", desc: "Provisioned: set RCU/WCU, can add auto-scaling, predictable cost. On-Demand: pay per request, scales instantly, good for unknown traffic. DAX adds microsecond read cache.", domain: "c" },
+  { title: "Spot Instance Interruption", desc: "2-minute warning via EC2 metadata + EventBridge event before interruption. Use Spot with checkpointing or in ASG with on-demand base + Spot mixed fleet for resilience.", domain: "c" },
+  { title: "AWS Compute Savings Plans vs RI", desc: "Compute SP: any EC2 instance (any family, size, OS, region) + Lambda + Fargate. EC2 Instance SP: specific family + region. Standard RI: specific instance type + AZ. More savings = less flexibility.", domain: "c" },
+  { title: "CloudFront OAC vs OAI", desc: "OAC (Origin Access Control) is the current recommended method for restricting S3 access to CloudFront only. OAI (Origin Access Identity) is legacy. Use OAC for all new deployments.", domain: "s" },
+  { title: "WAF vs Shield vs SG vs NACL", desc: "WAF: L7 rules (SQLi, XSS, rate limiting, geo-block) for ALB/CF/API GW. Shield: DDoS volumetric. SG: instance-level L4 firewall (stateful, allow-only). NACL: subnet-level L4 (stateless, allow+deny).", domain: "s" },
+  { title: "Control Tower Guardrails", desc: "Preventive guardrails = SCPs (prevent non-compliant actions). Detective guardrails = AWS Config rules (detect and alert on non-compliance). Control Tower automates multi-account setup.", domain: "s" },
+  { title: "DMS vs DataSync vs Storage Gateway", desc: "DMS: database migration (schema + data, homogeneous or heterogeneous). DataSync: scheduled file/object transfer on-prem ↔ AWS. Storage Gateway: ongoing hybrid access (not migration).", domain: "r" },
+  { title: "EventBridge vs SNS vs SQS", desc: "EventBridge: event routing based on rules/schemas, cross-account, event archive. SNS: push fan-out to endpoints. SQS: pull queue with buffering. EventBridge can trigger all three.", domain: "r" },
+  { title: "Glue + Athena Data Lake Pattern", desc: "Glue Crawler discovers schemas → Glue Data Catalog. Athena queries S3 via Catalog. Use Parquet format + date partitioning to minimize scan cost. Fully serverless.", domain: "h" },
+  { title: "IAM Identity Center (SSO)", desc: "Central place to manage access to multiple AWS accounts + SAML apps. Integrates with AD via AD Connector or AWS Managed AD. Replaces per-account IAM user management.", domain: "s" },
+  { title: "AWS Backup", desc: "Centralized backup across EC2, EBS, RDS, DynamoDB, EFS, FSx. Backup plans with retention policies. Cross-region and cross-account backup copies for DR. WORM backup vault lock.", domain: "r" },
+];
+
+function buildConcepts() {
+  const domainLabels = { s: 'SECURE', r: 'RESILIENT', h: 'PERFORM', c: 'COST' };
+  const domainColors = { s: 's', r: 'r', h: 'h', c: 'c' };
+  const container = document.getElementById('conceptsList');
+  concepts.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'concept-item';
+    div.innerHTML = `
+      <div class="concept-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="concept-body">
+        <div class="concept-title">${c.title}</div>
+        <div class="concept-desc">${c.desc}</div>
+        <span class="concept-domain rule-pill ${domainColors[c.domain]}">${domainLabels[c.domain]}</span>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════
+//  MOCK EXAM DATA
+// ═══════════════════════════════
+const mockQuestions = [
+  {
+    type: "SCENARIO", domain: "RESILIENT",
+    q: "A company's web application uses an ALB, Auto Scaling Group of EC2 instances, and RDS MySQL database. During a load test, the EC2 instances scale out correctly but the RDS database becomes a bottleneck with connection errors. Which solution resolves this with LEAST operational overhead?",
+    options: ["Increase the RDS instance size (scale vertically) to handle more connections","Create RDS Read Replicas and update application connection strings to use the replica endpoints for read queries","Deploy RDS Proxy between the application and RDS — it pools connections and multiplexes application requests","Migrate from RDS MySQL to Amazon DynamoDB to eliminate connection limits"],
+    correct: 2,
+    explanation: "RDS Proxy directly solves connection exhaustion by pooling persistent DB connections and multiplexing many application connections to a small pool. It's transparent (same endpoint, no code change beyond connection string update), highly available, and adds failover benefits. Vertical scaling (A) only delays the problem — it doesn't solve the architectural mismatch. Read Replicas (B) help read scaling but don't solve connection pooling; you'd still hit connection limits on each replica. DynamoDB migration (D) is a major architectural change, enormous operational overhead, and possibly incompatible with complex SQL queries.",
+    rule: "Too many DB connections + EC2/Lambda/ECS = RDS Proxy. Connection pooling is the pattern, Proxy is the AWS-managed implementation.",
+    elim: "A: Temporary relief only. B: Doesn't solve connection pool exhaustion. D: Massive migration overhead, not 'least operational'."
+  },
+  {
+    type: "ARCHITECTURE", domain: "SECURE",
+    q: "A company processes financial transactions. Data must be encrypted with customer-managed keys, key usage must be audited, and keys must be automatically rotated annually. The team must be able to disable a key immediately if compromised. Which combination meets these requirements?",
+    options: ["SSE-S3 with default AWS managed keys — AWS handles rotation automatically","SSE-KMS with AWS managed keys (aws/s3) — keys rotate automatically, usage in CloudTrail","SSE-KMS with Customer Managed Key (CMK) — customer controls key policy, rotation schedule, and can disable the key. Usage audited in CloudTrail.","SSE-C with customer-provided keys — customer provides key on each request"],
+    correct: 2,
+    explanation: "Only SSE-KMS with CMK satisfies all four requirements simultaneously: (1) Customer-managed = you create and manage the key. (2) Audit trail = every KMS API call logged to CloudTrail. (3) Automatic rotation = enable in CMK settings (annually). (4) Immediate disable = disable CMK in KMS console, immediately prevents all encryption/decryption. SSE-S3 (A): AWS manages keys, no customer control, no per-key audit trail. AWS managed KMS keys (B): AWS manages them, you cannot disable them or change their policy. SSE-C (D): you provide key per request, AWS doesn't store it, no centralized audit trail or rotation.",
+    rule: "Customer control + audit trail + rotation + disable capability = SSE-KMS with CMK. The 4 requirements are only satisfied together by CMK.",
+    elim: "A: No customer control. B: Cannot disable AWS-managed keys. D: No centralized audit or rotation."
+  },
+  {
+    type: "COST", domain: "COST",
+    q: "A company runs a compute-intensive batch job that processes genomics data. Jobs run for 4-6 hours and can tolerate interruptions by checkpointing progress. The company runs 3-5 jobs per week. What is the MOST cost-effective compute strategy?",
+    options: ["On-Demand EC2 instances — reliable, no interruption risk","1-year Reserved Instances — lower hourly rate, good for predictable workloads","Spot Instances with checkpoint-based restart and Spot interruption notifications","Dedicated Hosts with Reserved pricing for maximum cost savings"],
+    correct: 2,
+    explanation: "Spot Instances are correct because: (1) Fault-tolerant with checkpointing — can handle 2-min interruption notice. (2) Batch workloads on sporadic schedule (3-5/week). (3) Spot saves up to 90% vs On-Demand. The checkpoint mechanism satisfies the interruption tolerance requirement. On-Demand (A): 100% reliable but most expensive — no justification here. Reserved (B): Pay for reserved capacity 24/7 — for 3-5 jobs/week running 4-6hrs, you'd pay for ~160hrs/week of unused capacity. Dedicated Hosts (D): Intended for BYOL/compliance, significantly more expensive.",
+    rule: "Fault-tolerant + batch + interruptible + irregular schedule = Spot. Reserved = only for steady-state 24/7 workloads.",
+    elim: "A: Unnecessarily expensive. B: Paying for idle reserved capacity 90%+ of the time. D: Most expensive option, compliance use only."
+  },
+  {
+    type: "TRAP", domain: "RESILIENT",
+    q: "A solutions architect configures VPC A ↔ VPC B peering and VPC B ↔ VPC C peering. An EC2 instance in VPC A cannot reach an EC2 instance in VPC C. What is the problem?",
+    options: ["The security group in VPC C doesn't allow traffic from VPC A's CIDR range","VPC peering does not support transitive routing — VPC A cannot reach VPC C through VPC B without a direct peering connection or Transit Gateway","The route tables in VPC B haven't been updated to allow A↔C traffic","The NACLs in VPC B are blocking the transitive traffic"],
+    correct: 1,
+    explanation: "VPC peering is explicitly non-transitive. Even with A↔B and B↔C peerings configured with correct route tables and security groups, AWS does not forward traffic from VPC A through VPC B to VPC C. This is a fundamental VPC peering design constraint, not a configuration issue. The fix is either a direct A↔C peering connection, or replacing all peering with Transit Gateway (which does support transitive routing). The other options (A, C, D) might cause issues in other scenarios but don't change the fundamental non-transitive nature of peering.",
+    rule: "VPC peering = non-transitive. Always. A↔B + B↔C ≠ A↔C. For transitive routing: Transit Gateway.",
+    elim: "A: SG rules irrelevant — traffic can't even reach VPC C. C: Route tables can't fix non-transitive architecture. D: NACLs irrelevant — same reason."
+  },
+  {
+    type: "SCENARIO", domain: "HIGH-PERF",
+    q: "An application currently processes transactions by writing them to a database synchronously. The downstream inventory and notification services are slow, causing the transaction API to time out under load. What architecture resolves this with minimal changes to the transaction service?",
+    options: ["Add an ElastiCache layer in front of the database to speed up read queries","Replace the synchronous downstream calls with Amazon SQS — the transaction service publishes to a queue, downstream services consume asynchronously at their own pace","Use an Application Load Balancer with connection draining to handle slow downstream services","Increase EC2 instance sizes for the inventory and notification services"],
+    correct: 1,
+    explanation: "The root cause is synchronous coupling — the transaction API waits for slow downstream services. The solution is asynchronous decoupling via SQS. The transaction service writes to the DB, publishes to SQS, and returns immediately (fast). Inventory and notification services consume from the queue at their own pace without affecting transaction latency. This is the canonical 'decouple' pattern. ElastiCache (A) helps read performance but doesn't fix the synchronous downstream coupling. ALB connection draining (C) manages graceful shutdown, not downstream latency. Scaling downstream services (D) reduces latency but doesn't eliminate the coupling and timeout risk.",
+    rule: "Slow downstream services causing timeouts → SQS to decouple. The trigger keyword is 'synchronous call to slow service causing timeout' → always SQS.",
+    elim: "A: Wrong problem (reads, not coupling). C: Wrong problem (connection draining, not latency). D: Band-aid, doesn't fix architecture."
+  },
+  {
+    type: "SCENARIO", domain: "SECURE",
+    q: "A Lambda function needs to write items to a DynamoDB table. The company's security policy prohibits storing any credentials in code or environment variables. What is the correct approach?",
+    options: ["Store DynamoDB credentials in AWS Secrets Manager and have Lambda retrieve them at cold start","Create an IAM user, generate access keys, store in Lambda environment variables encrypted with a KMS key","Create an IAM Role with DynamoDB write permissions and attach it to the Lambda function as its execution role","Use Lambda's built-in DynamoDB integration which doesn't require any IAM configuration"],
+    correct: 2,
+    explanation: "IAM execution role is the correct and only acceptable solution. Lambda automatically retrieves temporary credentials for the attached execution role via the AWS SDK — no credentials are stored anywhere. The SDK automatically calls STS to get credentials that rotate every ~6 hours. Secrets Manager (A) is better than hardcoding but is circular — you need credentials to call Secrets Manager initially, and adds unnecessary complexity when IAM roles solve this natively. IAM user + env vars (B) violates the security policy explicitly (storing credentials in env variables). Lambda's 'built-in integration' (D) does not exist — IAM is always required.",
+    rule: "AWS service-to-service authentication = IAM Role + execution role. Never store credentials. SDK auto-retrieves temp creds from IMDS/STS.",
+    elim: "A: Circular problem, unnecessary complexity. B: Directly violates security policy. D: Does not exist."
+  },
+  {
+    type: "ARCHITECTURE", domain: "RESILIENT",
+    q: "A company needs a disaster recovery solution for their Aurora MySQL database. RPO must be under 1 second and RTO must be under 1 minute for an automatic failover to a secondary region. Which solution meets both requirements?",
+    options: ["Enable RDS automated backups with cross-region copy — restore from backup in DR region","Create an RDS Cross-Region Read Replica — promote manually during disaster","Enable Aurora Global Database — primary + secondary region with <1 second replication lag; use managed unplanned failover feature","Deploy an identical Aurora cluster in the DR region and use AWS DMS for ongoing replication"],
+    correct: 2,
+    explanation: "Aurora Global Database is the only option that satisfies both: RPO <1s (Global Database replicates with <1 second lag) and RTO <1 minute (managed unplanned failover promotes secondary in approximately 1 minute). Cross-region automated backup restore (A) has RTO in hours (backup+restore time) and RPO in hours. Cross-region Read Replica (B) requires manual promotion (10-30 min) and RTO far exceeds 1 minute. DMS replication (D) has replication lag and no automated failover capability.",
+    rule: "Cross-region: RPO <1s + automatic failover <1 min = Aurora Global Database. Only Aurora Global meets both simultaneously.",
+    elim: "A: RTO/RPO in hours. B: Manual failover, 10-30 min RTO. D: DMS lag + no auto-failover."
+  },
+  {
+    type: "SCENARIO", domain: "COST",
+    q: "A company stores 1 PB of data in S3. 10% of objects are accessed daily (hot). 30% are accessed monthly (warm). 60% haven't been accessed in over a year but must be retrievable within 12 hours. The team doesn't know which individual objects fall into which category. What is the most cost-effective storage strategy?",
+    options: ["Store all data in S3 Standard — ensures fast access to all objects regardless of access pattern","Apply lifecycle rules: Standard (0-30d) → Standard-IA (30d+) → Glacier Flexible (365d+)","Use S3 Intelligent-Tiering — automatically moves objects between tiers based on per-object access patterns without retrieval fees for hot/warm tiers","Manually track access dates and write a Lambda function to move objects between tiers nightly"],
+    correct: 2,
+    explanation: "S3 Intelligent-Tiering is correct precisely because the team doesn't know which individual objects fall into which category. IT monitors per-object access patterns and automatically moves objects: Frequent Access (like Standard) → Infrequent Access (after 30 days) → Archive Instant (after 90 days, ms retrieval) → Archive (after 180 days, hours). No retrieval fees for moving between tiers. The 12-hour requirement for old data matches Archive tier. Storing all in Standard (A) massively wastes cost on 60% unaccessed data. Lifecycle rules (B) would work if all objects behaved the same, but they don't — some hot objects would wrongly be moved to IA. Manual tracking (D) is operational overhead and error-prone.",
+    rule: "Unknown per-object access patterns + mixed hot/warm/cold + ms or hour retrieval = S3 Intelligent-Tiering. It's the only option that handles object-level variation automatically.",
+    elim: "A: Paying Standard for 900TB of cold data. B: Lifecycle rules apply to all objects equally (based on age, not per-object access). D: Reinventing IT manually."
+  },
+  {
+    type: "TRAP", domain: "SECURE",
+    q: "An organization applies a Service Control Policy (SCP) to an OU that denies ec2:TerminateInstances. An administrator in an account within that OU has AdministratorAccess IAM policy attached. What happens when they try to terminate an EC2 instance?",
+    options: ["The action succeeds — AdministratorAccess overrides SCPs","The action fails — SCPs are evaluated before IAM policies and an explicit SCP deny cannot be overridden by IAM policies","The action succeeds — AdministratorAccess includes all EC2 permissions explicitly","The action fails — but can be bypassed using the root user of that account"],
+    correct: 1,
+    explanation: "SCPs restrict what accounts (and all principals in them) can do, regardless of IAM policies. An explicit SCP deny creates an effective permission boundary that even AdministratorAccess cannot overcome. The effective permission = (what IAM allows) AND (what SCP allows). Even an account root user is subject to SCPs (exception: management/root account of the Organization). So the deny wins. AdministratorAccess (A, C) does NOT override SCPs — this is the fundamental SCP misunderstanding. The root user (D) within a member account is also subject to SCPs.",
+    rule: "SCP explicit deny > any IAM policy, including AdministratorAccess and account root user (for member accounts).",
+    elim: "A, C: SCPs override IAM — AdministratorAccess cannot bypass SCP deny. D: Member account root is subject to SCPs."
+  },
+  {
+    type: "SCENARIO", domain: "HIGH-PERF",
+    q: "A company uses Amazon Kinesis Data Streams to ingest 50,000 events/second from IoT devices. Three separate teams need to process the same stream independently: one for real-time alerting (Lambda), one for ML model training (EMR), and one for operational dashboards (Kinesis Data Analytics). What Kinesis feature supports this architecture?",
+    options: ["Create three separate Kinesis streams — one per consumer team","Use Enhanced Fan-Out on the single Kinesis stream — each registered consumer gets a dedicated 2 MB/s read throughput per shard","Use SQS instead of Kinesis — create three separate SQS queues and have the producer write to all three","Use SNS to publish to three SQS queues, each consumed by the respective team"],
+    correct: 1,
+    explanation: "Kinesis Enhanced Fan-Out allows multiple consumers to each get 2 MB/s per shard of dedicated throughput — no sharing. Without Enhanced Fan-Out, all consumers share the shard's 2 MB/s (standard gets), causing throughput contention at scale. The single stream handles the full event volume; Enhanced Fan-Out gives each consumer team independent, high-throughput reads. Three separate streams (A) requires the producer to write to all three — triple the cost and complexity. SQS (C) doesn't support replay or multiple independent consumers on the same data. SNS+SQS (D) loses the ordered streaming semantics and replay capability of Kinesis.",
+    rule: "Multiple high-throughput independent consumers on same Kinesis stream = Enhanced Fan-Out (dedicated 2 MB/s per consumer per shard).",
+    elim: "A: 3× ingestion cost and producer complexity. C: SQS = one consumer per message. D: Loses Kinesis streaming semantics."
+  },
+  {
+    type: "SCENARIO", domain: "RESILIENT",
+    q: "A microservices application on ECS Fargate uses an RDS Aurora database. During a load test, the application creates 5,000 concurrent database connections, causing 'connection limit exceeded' errors. The team wants to fix this without changing application code significantly.",
+    options: ["Increase Aurora's max_connections parameter by selecting a larger instance class","Create Aurora Read Replicas to distribute connection load across multiple endpoints","Deploy RDS Proxy in front of Aurora — it pools connections from the application and maintains a smaller set of persistent connections to Aurora","Split the application into multiple services, each with their own RDS database"],
+    correct: 2,
+    explanation: "RDS Proxy multiplexes many application connections into a smaller pool of actual database connections, solving connection exhaustion without code changes (only the connection string changes to point to the Proxy endpoint). This is the canonical ECS/Lambda + RDS connection problem solution. Larger instance (A) increases max_connections but doesn't fix the architectural root cause — at higher load you'd hit limits again. Read Replicas (B) can help distribute read connections but don't solve the connection pooling problem for write connections, and requires application code changes to route reads vs writes. Database-per-service (D) is a major architectural refactor.",
+    rule: "Connection exhaustion (Lambda/Fargate/microservices + RDS) = RDS Proxy. Minimal code change: just update connection string to Proxy endpoint.",
+    elim: "A: Temporary, not architectural fix. B: Only read connections, requires code changes. D: Major refactor."
+  },
+  {
+    type: "TRAP", domain: "COST",
+    q: "A company is optimizing costs. Their EC2 instances in a private subnet make frequent API calls to Amazon S3 in the same region. AWS charges are unexpectedly high due to data transfer costs. What is the most cost-effective fix?",
+    options: ["Use S3 Transfer Acceleration to reduce data transfer costs for same-region traffic","Add a Gateway VPC Endpoint for S3 to the VPC — traffic stays within AWS network, no data transfer charges for S3 API calls","Move the S3 bucket to the same AZ as the EC2 instances","Configure S3 Intelligent-Tiering to reduce storage costs"],
+    correct: 1,
+    explanation: "A Gateway VPC Endpoint for S3 routes EC2-to-S3 traffic within the AWS private network, eliminating NAT Gateway data processing fees. If these instances use a NAT Gateway to reach S3, they're paying ~$0.045/GB in data processing charges. A Gateway Endpoint is FREE and eliminates this completely. S3 Transfer Acceleration (A) is for accelerating uploads from external clients to S3 — it actually costs MORE, not less. S3 is regional, not AZ-scoped (C) — you can't move it to the same AZ, and S3 doesn't charge within-region transfer when using Gateway Endpoints. Intelligent-Tiering (D) reduces storage cost, not transfer cost.",
+    rule: "EC2 → S3 same-region, high NAT Gateway costs = S3 Gateway VPC Endpoint (free). This is one of the highest-ROI, lowest-effort optimizations on AWS.",
+    elim: "A: Increases cost, wrong use case. C: S3 is regional, can't be moved to AZ. D: Storage, not transfer cost."
+  },
+  {
+    type: "SCENARIO", domain: "SECURE",
+    q: "A company has 200 AWS accounts managed in AWS Organizations. They want to enforce that no account can create resources in any region other than us-east-1 and eu-west-1 — including accounts created in the future.",
+    options: ["Create IAM policies in each account denying actions outside the allowed regions","Apply an AWS Config rule to all accounts using CloudFormation StackSets","Apply an SCP to the root OU of the organization with a Deny for all actions where aws:RequestedRegion is not in [us-east-1, eu-west-1]","Use AWS Control Tower guardrails with detective mode to flag non-compliant resources"],
+    correct: 2,
+    explanation: "SCP at root OU is the correct approach because: (1) It applies to ALL accounts in the organization, including new ones added in the future. (2) It's preventive — it blocks the action before it happens. (3) A single SCP at the root OU propagates down to all OUs and accounts. (4) The condition key aws:RequestedRegion is specifically designed for this purpose. IAM policies per account (A) require manual application to each account and can be changed by account admins. AWS Config (B) is detective, not preventive — it flags violations after they occur. Control Tower detective mode (D) also flags but doesn't prevent.",
+    rule: "Org-wide preventive region restriction = SCP at root OU with aws:RequestedRegion condition. Detective ≠ preventive. SCPs apply to all accounts including future ones.",
+    elim: "A: Manual per-account, account admin can remove. B: Detective, not preventive. D: Detective, not preventive."
+  },
+  {
+    type: "SCENARIO", domain: "HIGH-PERF",
+    q: "A global video streaming company serves content to users in 60 countries. They use S3 to store video files. Users in Asia-Pacific and Europe report slow start times. Videos are static files that rarely change. What architecture minimizes latency globally?",
+    options: ["Enable S3 Transfer Acceleration on the bucket to accelerate downloads globally","Create S3 buckets in every region and use Route 53 geolocation routing to direct users to the nearest bucket","Deploy CloudFront with S3 as origin and OAC — videos are cached at edge locations globally, served from the nearest PoP","Use Global Accelerator with S3 as the target — routes users over AWS backbone to nearest region"],
+    correct: 2,
+    explanation: "CloudFront is the correct answer for static content delivery with caching. Users in APAC and Europe get videos from the nearest CloudFront PoP (450+ globally) — after the first request, content is cached at the edge. OAC keeps the S3 bucket private. This is the canonical CDN-for-static-content pattern. S3 Transfer Acceleration (A) accelerates UPLOADS to S3, not downloads by end users. Multi-region S3 + Route 53 (B) reduces origin distance but doesn't cache — every request still goes to origin S3, no edge caching. Global Accelerator (D) doesn't cache content — it just routes TCP/UDP traffic, no HTTP caching benefit.",
+    rule: "Static content + global delivery + caching = CloudFront. GA = routing only (no cache). S3 Transfer Acceleration = uploads to S3 (not serving to users).",
+    elim: "A: Wrong direction (upload acceleration). B: No edge caching, still hits origin every time. D: No caching."
+  },
+  {
+    type: "TRAP", domain: "RESILIENT",
+    q: "A solutions architect is designing HA for an application. They configure an ALB, EC2 Auto Scaling Group across 3 AZs, and RDS Multi-AZ. During testing, they attempt to use the Multi-AZ standby database for analytics read queries to reduce load on the primary. What happens?",
+    options: ["The read queries succeed — RDS Multi-AZ standby is designed for both failover and read offloading","The read queries fail — the Multi-AZ standby is a private hot standby that does not accept any connections. Only the primary endpoint is accessible.","The read queries succeed but with higher latency because the standby uses async replication","The read queries fail unless the application uses the standby endpoint directly (separate from the primary endpoint)"],
+    correct: 1,
+    explanation: "RDS Multi-AZ standby is completely inaccessible to applications. It is a hot standby for failover only — AWS uses synchronous replication to keep it up-to-date, but the standby has no endpoint, cannot serve reads, and is invisible to applications. This is one of the most consistently tested exam concepts. The only way to offload read traffic from RDS is to create Read Replicas (which have their own endpoints and use async replication). Aurora is different: Aurora Replicas serve reads AND participate in failover (dual role). If the question is about standard RDS, the standby is failover-only.",
+    rule: "RDS Multi-AZ standby: failover only, zero read access, no separate endpoint. For reads: Read Replicas. Aurora Replicas serve both reads AND failover.",
+    elim: "A: Fundamentally wrong — Multi-AZ standby never accepts connections. C: Replication type is irrelevant — no connections accepted. D: There is no standby endpoint."
+  },
+  {
+    type: "SCENARIO", domain: "RESILIENT",
+    q: "A Lambda function processes messages from an SQS queue. The function runs for approximately 5 minutes. The SQS visibility timeout is currently set to 30 seconds. Users report that every message is processed multiple times. What is the root cause and fix?",
+    options: ["Lambda has retry logic enabled — disable retries in the Lambda configuration","The SQS queue is configured as Standard type — switch to FIFO to prevent duplicates","The SQS visibility timeout (30s) is less than the Lambda execution time (5 min). SQS makes the message visible again before Lambda finishes, causing another Lambda to pick it up. Fix: set visibility timeout to at least 30 minutes (6× function timeout).","Lambda is processing the same batch twice due to a bug — enable report-batch-item-failures in Lambda event source mapping"],
+    correct: 2,
+    explanation: "The visibility timeout mismatch is the root cause. When SQS delivers a message to Lambda, it hides it for the visibility timeout period. If Lambda doesn't delete the message before the timeout (30s), SQS assumes processing failed and makes the message visible again. Another Lambda instance picks it up and processes it — creating duplicates. The fix: set visibility timeout ≥ 6× Lambda function timeout. 5 minutes × 6 = 30 minutes minimum. Lambda retries (A) are separate from this mechanism. FIFO (B) ensures ordering and deduplication within 5-minute windows, but the 5-minute execution time exceeds the FIFO deduplication window — and even FIFO would have the same visibility timeout issue. Report-batch-item-failures (D) is for batch processing partial failures, not this issue.",
+    rule: "Lambda processes SQS message multiple times = visibility timeout < execution time. Fix: visibility timeout = 6× Lambda timeout minimum.",
+    elim: "A: Lambda retries are separate mechanism. B: FIFO doesn't fix visibility timeout. D: Wrong feature entirely."
+  },
+  {
+    type: "SCENARIO", domain: "SECURE",
+    q: "An application in Account A needs to read objects from an S3 bucket in Account B. The principal is an IAM role in Account A. What configuration is required for cross-account S3 access?",
+    options: ["Only configure Account A: create an IAM role with s3:GetObject permissions for Account B's bucket ARN","Only configure Account B: update the S3 bucket policy to grant Account A's role ARN s3:GetObject access","Configure both: Account B's bucket policy must explicitly grant Account A's role ARN permissions, AND Account A's IAM role must have s3:GetObject permissions for Account B's bucket","Create VPC Peering between Account A and Account B VPCs to allow network-level S3 access"],
+    correct: 2,
+    explanation: "Cross-account S3 access requires both sides to grant permission. Account B's bucket policy must explicitly allow Account A's IAM role ARN (resource-based policy grants cross-account trust). Account A's IAM role must also have identity-based policy allowing the s3:GetObject action. If only Account B grants, Account A's IAM might still deny. If only Account A grants, Account B's bucket doesn't trust the request. The intersection of both policies determines access. Note: if Account B's bucket policy grants access and Account A's is permissive (AdministratorAccess), access may work — but best practice and exam answer requires both explicit grants. VPC Peering (D) is network connectivity, completely unrelated to S3 IAM permissions.",
+    rule: "Cross-account S3 access: BOTH bucket policy (resource-based) AND IAM role policy (identity-based) must allow the action.",
+    elim: "A: Bucket policy in Account B doesn't trust Account A without explicit allow. B: IAM in Account A may not permit the action. D: VPC Peering ≠ IAM permissions."
+  },
+  {
+    type: "ARCHITECTURE", domain: "HIGH-PERF",
+    q: "A company's DynamoDB table is experiencing read throttling during peak hours. The workload is 90% reads and 10% writes. Reads are for user profile data that changes infrequently (updated once per day). What is the MOST cost-effective solution?",
+    options: ["Switch DynamoDB to On-Demand capacity mode to automatically handle any read volume","Increase provisioned Read Capacity Units (RCUs) to handle peak traffic","Add Amazon DynamoDB Accelerator (DAX) as an in-memory cache — DAX absorbs the majority of reads at microsecond latency, dramatically reducing RCU consumption","Enable DynamoDB Global Tables to distribute reads across multiple regions"],
+    correct: 2,
+    explanation: "DAX is the correct answer because user profile data changes infrequently (once/day) — it's highly cacheable. DAX serves cache hits at microsecond latency without consuming any DynamoDB RCUs. At 90% read workload with low mutation rate, DAX will eliminate most DynamoDB reads, dramatically reducing RCU consumption and cost. The cache hit rate for daily-changing data will be very high. On-Demand (A) automatically scales but costs more per RCU than provisioned at consistent scale — it doesn't reduce the number of DynamoDB reads consumed. More RCUs (B) solves the throttling but increases cost linearly with demand. Global Tables (D) enables cross-region active-active writes — not for read scaling within a region.",
+    rule: "DynamoDB read throttling + infrequent data changes + cost-effective = DAX. Cache hit rate is high for slowly-changing data → most reads never hit DynamoDB.",
+    elim: "A: Solves throttling but not cost-efficiently. B: Linear cost increase. D: For multi-region replication, not single-region read scaling."
+  },
+  {
+    type: "SCENARIO", domain: "COST",
+    q: "A startup hosts a static marketing website on S3 with CloudFront. They want to add a contact form that submits to a backend. Traffic is very low (< 100 submissions/day). They want to minimize ongoing infrastructure cost.",
+    options: ["Deploy an EC2 t3.micro instance with a Node.js API behind an ALB — small instance minimizes cost","Use Elastic Beanstalk to deploy a managed API server — Beanstalk handles scaling automatically","API Gateway (HTTP API) → Lambda → SES (for emails) or DynamoDB — fully serverless, scales to zero, costs cents/day at this volume","Deploy ECS Fargate with a containerized API — no EC2 management, pay per task execution"],
+    correct: 2,
+    explanation: "API Gateway HTTP API + Lambda + SES/DynamoDB is the correct serverless architecture for extremely low traffic. At <100 submissions/day, Lambda costs are essentially zero (first 1M requests/month free) and API Gateway HTTP API is cheaper than REST API. No idle costs — Lambda scales to zero. EC2 t3.micro (A) costs ~$7-8/month even when idle (0 submissions). ALB costs ~$16/month minimum. Total ~$25+/month for 100 submissions. Elastic Beanstalk (B) provisions EC2 + other resources — same idle cost problem. Fargate (D) is pay-per-task-second but still has minimum costs per task. Lambda + API GW literally costs <$0.01/month at this volume.",
+    rule: "Very low traffic + variable + scale to zero = Serverless (Lambda + API GW). EC2/Fargate/Beanstalk = minimum idle costs even at zero traffic.",
+    elim: "A: $25+/month for 100 requests/day. B: Same idle cost issue. D: Per-task cost better than EC2 but still not zero."
+  },
+  {
+    type: "SCENARIO", domain: "RESILIENT",
+    q: "A company uses AWS Organizations with 30 accounts. They need to ensure all accounts automatically receive consistent VPC configurations, IAM roles, and S3 bucket policies when new accounts are created. What is the MOST operationally efficient approach?",
+    options: ["Create a CloudFormation template and manually deploy it to each account as accounts are created","Use AWS CloudFormation StackSets with service-managed permissions and automatic deployment to the entire organization — new accounts in targeted OUs automatically receive the stack","Write a Lambda function triggered by an Organizations event to deploy CloudFormation stacks to new accounts","Use AWS Config auto-remediation to create the required resources when they are missing"],
+    correct: 1,
+    explanation: "CloudFormation StackSets with service-managed permissions and automatic deployment is the correct answer. With organization integration: (1) Deploys to all existing accounts simultaneously. (2) Automatically deploys to new accounts when they join targeted OUs — this is the key requirement. (3) Service-managed permissions mean StackSets handles cross-account IAM roles automatically. Manual deployment (A) fails the 'as accounts are created' requirement. Custom Lambda (C) works but is unnecessarily complex to build, test, and maintain when StackSets provides this natively. AWS Config auto-remediation (D) is reactive (fixes missing resources) but can't create the full VPC configuration from scratch the same way CFn can.",
+    rule: "Consistent infra across org accounts including new accounts = CloudFormation StackSets with organization integration and automatic deployment.",
+    elim: "A: Manual, doesn't scale. C: Reinventing StackSets functionality. D: Reactive and limited to resource-level remediation."
+  }
+];
+
+// ═══════════════════════════════
+//  MOCK EXAM ENGINE
+// ═══════════════════════════════
+let mockState = {};
+
+function buildMockExam() {
+  const container = document.getElementById('mockQuestions');
+  container.innerHTML = '';
+  mockState = { answered: 0, correct: 0 };
+
+  const typeColors = {
+    'SCENARIO': 'background:var(--blue-l);color:var(--blue)',
+    'ARCHITECTURE': 'background:var(--green-l);color:var(--green)',
+    'TRAP': 'background:var(--red-l);color:var(--red)',
+    'COST': 'background:var(--purple-l);color:var(--purple)'
+  };
+
+  mockQuestions.forEach((q, qi) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'mock-q';
+    qDiv.id = `mq-${qi}`;
+
+    const opts = q.options.map((o, oi) => `
+      <div class="mock-option" id="mo-${qi}-${oi}" onclick="answerMock(${qi},${oi})">
+        <span class="opt-key">${['A','B','C','D'][oi]}</span>
+        <span>${o}</span>
+      </div>`).join('');
+
+    qDiv.innerHTML = `
+      <div class="mock-q-header">
+        <span class="mock-q-num">Q${qi+1} of ${mockQuestions.length}</span>
+        <span class="mock-q-type" style="${typeColors[q.type]||''};padding:2px 8px;border-radius:2px;font-family:var(--font-mono);font-size:10px;letter-spacing:1px;">${q.type}</span>
+        <span class="mock-q-type" style="background:var(--paper3);color:var(--ink3);padding:2px 8px;border-radius:2px;font-family:var(--font-mono);font-size:10px;letter-spacing:1px;">${q.domain}</span>
+      </div>
+      <div class="mock-q-body">
+        <div class="mock-q-text">${q.q}</div>
+        <div class="mock-options">${opts}</div>
+        <div class="mock-explanation" id="me-${qi}">
+          <div class="mock-expl-label">EXPLANATION</div>
+          <div class="mock-expl-text" id="met-${qi}"></div>
+          <div class="mock-expl-rule" id="mer-${qi}"></div>
+          <div class="mock-expl-elim" id="mee-${qi}"></div>
+        </div>
+      </div>`;
+    container.appendChild(qDiv);
+  });
+  updateMockScore();
+}
+
+function answerMock(qi, chosen) {
+  const q = mockQuestions[qi];
+  if (document.getElementById(`mo-${qi}-0`).classList.contains('locked')) return;
+
+  const isCorrect = chosen === q.correct;
+  if (isCorrect) mockState.correct++;
+  mockState.answered++;
+
+  for (let i = 0; i < q.options.length; i++) {
+    const el = document.getElementById(`mo-${qi}-${i}`);
+    el.classList.add('locked');
+    if (i === q.correct) el.classList.add(chosen === i ? 'correct' : 'correct-reveal');
+    else if (i === chosen) el.classList.add('wrong');
+  }
+
+  document.getElementById(`met-${qi}`).innerHTML = q.explanation;
+  document.getElementById(`mer-${qi}`).textContent = '⚡ KEY RULE: ' + q.rule;
+  document.getElementById(`mee-${qi}`).innerHTML = q.elim ? '✗ Eliminated: ' + q.elim : '';
+  document.getElementById(`me-${qi}`).classList.add('show');
+  updateMockScore();
+}
+
+function updateMockScore() {
+  const { answered, correct } = mockState;
+  document.getElementById('mockScore').textContent = `${correct}/${answered}`;
+  const pct = answered > 0 ? Math.round(correct/answered*100) : 0;
+  document.getElementById('mockPct').textContent = answered > 0 ? pct+'%' : '—';
+  document.getElementById('mockPct').style.color = pct >= 80 ? 'var(--green)' : pct >= 65 ? 'var(--amber)' : 'var(--red)';
+}
+
+function resetMock() {
+  buildMockExam();
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════
+//  INIT
+// ═══════════════════════════════
+buildConcepts();
+buildMockExam();
+
+// open first service block
+document.querySelectorAll('.service-block').forEach((b, i) => { if (i === 0) b.classList.add('open'); });
+</script>
+</body>
+</html>
